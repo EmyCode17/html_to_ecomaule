@@ -17,12 +17,15 @@ import os
 import tempfile
 import threading
 import hashlib
+import re
+import unicodedata
 from urllib.parse import urlsplit
 
 RAIZ = Path(__file__).resolve().parent
 HTML = RAIZ / 'ECOMAULE_Analytics_VINCULADO.html'
 DATOS = Path(os.environ.get('BIOGAS_DATA_FILE', str(Path(tempfile.gettempdir()) / 'ecomaule-biogas.json')))
 DATOS_COSTOS = Path(os.environ.get('COSTOS_DATA_FILE', str(Path(tempfile.gettempdir()) / 'ecomaule-costos.json')))
+DATOS_INGRESOS = Path(os.environ.get('INGRESOS_DATA_FILE', str(Path(tempfile.gettempdir()) / 'ecomaule-ingresos.json')))
 LOCK = threading.Lock()
 MAX_BODY = 5 * 1024 * 1024
 
@@ -273,6 +276,84 @@ def convertir_costos(payload):
     }
 
 
+
+def encabezado_ingreso(valor):
+    texto = re.sub(r'_x([0-9a-fA-F]{4})_', lambda m: chr(int(m[1], 16)), str(valor))
+    texto = ''.join(c for c in unicodedata.normalize('NFD', texto) if not unicodedata.combining(c))
+    return ' '.join(texto.upper().split())
+
+
+def convertir_ingresos(payload):
+    tabla = payload if isinstance(payload, list) else payload.get('value') if isinstance(payload, dict) else None
+    if not isinstance(tabla, list) or not 1 <= len(tabla) <= 20000:
+        raise ValueError('Se espera la tabla completa PaneldeIngresos (1 a 20000 filas)')
+    ups = ('COMPOST', 'LODOS', 'BIOGAS', 'RELLENO', 'VAL ENV')
+    requeridos = {'FECHA', 'RILES PPTO INGRESOS'}
+    for up in ups:
+        requeridos.update((f'{up} INGRESOS', f'{up} PPTO INGRESOS'))
+        if up != 'VAL ENV':
+            requeridos.update((f'{up} TON D', f'{up} TON PPTO'))
+    dias = []
+    vistos = set()
+    vacias = 0
+    for n, fila in enumerate(tabla, 2):
+        if not isinstance(fila, dict):
+            raise ValueError(f'Fila {n}: debe ser un objeto')
+        normal = {}
+        for k, v in fila.items():
+            nombre = encabezado_ingreso(k)
+            if nombre in normal:
+                raise ValueError(f'Fila {n}: encabezado duplicado después de normalizar: {nombre}')
+            normal[nombre] = v
+        if not any(str(normal.get(k) or '').strip() for k in requeridos):
+            vacias += 1
+            continue
+        faltan = requeridos - normal.keys()
+        if faltan:
+            raise ValueError('Faltan encabezados: ' + ', '.join(sorted(faltan)))
+        try:
+            dia = fecha(normal['FECHA']).isoformat()
+        except (ValueError, OverflowError) as exc:
+            raise ValueError(f'Fila {n}: fecha no válida') from exc
+        if dia in vistos:
+            raise ValueError(f'Fila {n}: fecha duplicada {dia}; se espera una fila por día')
+        vistos.add(dia)
+        valores = {}
+        for campo in requeridos - {'FECHA'}:
+            raw = normal[campo]
+            if isinstance(raw, (list, dict, bool)):
+                raise ValueError(f'Fila {n}, {campo}: valor no numérico')
+            try:
+                num = importe_costos(raw)
+            except ValueError as exc:
+                raise ValueError(f'Fila {n}, {campo}: {exc}') from exc
+            valores[campo] = num
+        for up in ups:
+            def numero(campo):
+                v = valores.get(campo)
+                return None if v is None else float(Decimal(v))
+            ppto = numero(f'{up} PPTO INGRESOS')
+            if up == 'BIOGAS':
+                riles = numero('RILES PPTO INGRESOS')
+                ppto = None if ppto is None or riles is None else float(Decimal(valores['BIOGAS PPTO INGRESOS']) + Decimal(valores['RILES PPTO INGRESOS']))
+            dias.append({'fecha': dia, 'up': up,
+                         'ingreso_real': numero(f'{up} INGRESOS'), 'ingreso_ppto': ppto,
+                         'ton_real': numero(f'{up} TON D'), 'ton_ppto': numero(f'{up} TON PPTO')})
+    if not dias:
+        raise ValueError('Sin datos válidos; se conserva la carga anterior')
+    return {'sincronizado': datetime.now(timezone.utc).isoformat(timespec='seconds'),
+            'filas_recibidas': len(tabla), 'dias_recibidos': len(vistos), 'filas_vacias': vacias,
+            'registros': dias, 'advertencias': [
+                'BIOGAS real ya incluye RILES; PPTO ingreso = BIOGAS + RILES.',
+                'BIOGAS TON D = lodos y RILES de biodigestión. UP LODOS es independiente.',
+                'BIOGAS TON PPTO se toma como viene de Excel; verificar que contemple ambos materiales.',
+                'RILES no tiene desglose real separado en esta tabla.',
+                'El corte limita fechas, pero no confirma que la carga del día esté completa.',
+                'Verificar que el PPTO tenga cero en días no presupuestados; se suma cada fila recibida.',
+                'VAL ENV no tiene toneladas informadas. Los vacíos se conservan como sin dato.',
+            ]}
+
+
 class Handler(BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.0'
 
@@ -290,6 +371,26 @@ class Handler(BaseHTTPRequestHandler):
         ruta = urlsplit(self.path).path
         if ruta == '/health':
             return self.enviar({'status': 'ok', 'receptor_configurado': bool(os.environ.get('BIOGAS_SYNC_KEY')), 'datos_disponibles': DATOS.is_file(), 'receptor_costos_disponible': True, 'costos_disponibles': DATOS_COSTOS.is_file()})
+        if ruta == '/api/ingresos':
+            clave = os.environ.get('INGRESOS_READ_KEY', '')
+            if len(clave) < 32:
+                return self.enviar({'error': 'Configura INGRESOS_READ_KEY con al menos 32 caracteres en Render'}, 503)
+            enviada = self.headers.get('X-ECOMAULE-Read-Key', '')
+            if not hmac.compare_digest(enviada.encode('utf-8'), clave.encode('utf-8')):
+                return self.enviar({'error': 'Clave de consulta incorrecta'}, 401)
+            try:
+                with LOCK:
+                    datos = json.loads(DATOS_INGRESOS.read_text(encoding='utf-8'))
+                datos['hoy_chile'] = hoy_chile().isoformat()
+                for registro in datos['registros']:
+                    if registro['fecha'] > datos['hoy_chile']:
+                        registro['ingreso_real'] = None
+                        registro['ton_real'] = None
+                return self.enviar(datos)
+            except FileNotFoundError:
+                return self.enviar({'error': 'Esperando primer envío de PaneldeIngresos'}, 503)
+            except (OSError, ValueError):
+                return self.enviar({'error': 'No se pudo leer ingresos; reejecuta el flujo'}, 503)
         if ruta == '/api/maestro':
             try:
                 with LOCK:
@@ -313,7 +414,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         ruta = urlsplit(self.path).path
-        if ruta not in ('/api/biogas', '/api/costos'):
+        if ruta not in ('/api/biogas', '/api/costos', '/api/ingresos'):
             return self.enviar({'error': 'Ruta no disponible'}, 404)
         clave = os.environ.get('BIOGAS_SYNC_KEY', '')
         if len(clave) < 32:
@@ -329,14 +430,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self.enviar({'error': 'Tamaño del envío no permitido'}, 413)
             self.connection.settimeout(30)
             payload = json.loads(self.rfile.read(tamano))
-            datos = convertir_costos(payload) if ruta == '/api/costos' else convertir(payload)
+            datos = convertir_ingresos(payload) if ruta == '/api/ingresos' else convertir_costos(payload) if ruta == '/api/costos' else convertir(payload)
         except (ValueError, UnicodeError, TimeoutError, OSError) as exc:
             return self.enviar({'error': str(exc)}, 400)
         try:
-            guardar(datos, DATOS_COSTOS if ruta == '/api/costos' else DATOS)
+            guardar(datos, DATOS_INGRESOS if ruta == '/api/ingresos' else DATOS_COSTOS if ruta == '/api/costos' else DATOS)
         except OSError:
             return self.enviar({'error': 'No se pudo guardar la carga; se debe reintentar'}, 500)
-        if ruta == '/api/costos':
+        if ruta in ('/api/costos', '/api/ingresos'):
             return self.enviar({'ok': True, **{k: v for k, v in datos.items() if k != 'registros'}})
         return self.enviar({'ok': True, 'meses': datos['meses'], 'registros': datos['total'], 'indicadores': datos['indicadores_recibidos'], 'filas_diarias': datos['filas_diarias'], 'sincronizado': datos['sincronizado']})
 
