@@ -28,7 +28,21 @@
 <main class="content"><div class="intro"><article><span class="eyebrow">PLANTA</span><strong>ECOMAULE</strong><small>Control de gestión operacional</small></article><article><span class="eyebrow">UNIDAD SELECCIONADA</span><strong class="accent" id="upCaption">CONSOLIDADO</strong><small id="upHint">Todas las UP</small></article><article><span class="eyebrow">PERÍODO DE ANÁLISIS</span><strong id="periodCaption">Octubre 2026</strong><small>Comparación Real · PPTO</small></article><article><span class="eyebrow">FUENTES DE INFORMACIÓN</span><strong id="sources">Excel / SAP exportado</strong><small id="updated">Sin conexión directa a SAP</small></article></div>
 <div class="demo-banner" id="demoBanner"><div>⚠️ <strong>MODO DEMOSTRACIÓN.</strong> Todos los importes y volúmenes iniciales son FICTICIOS. Carga tus datos para reemplazarlos. No usar cifras de este prototipo para informes.</div><button class="button small" id="clearDemo">Quitar ejemplo</button></div>
 <div class="strip" style="border-color:#b2d9c8;background:#effaf4;margin-bottom:12px"><div>🟢 <b>Biodigestión desde SharePoint:</b> <span id="syncExcelInfo">Consultando última recepción...</span></div><span>BIODIGESTIÓN REAL · otras fuentes pendientes</span></div>
-<nav class="tabs" id="tabs"><button class="tab active" data-tab="resumen"><span class="num">1</span>Resumen ejecutivo</button><button class="tab" data-tab="costos"><span class="num">2</span>Control de costos</button><button class="tab" data-tab="operacion"><span class="num">3</span>Operación y eficiencia</button><button class="tab" data-tab="biodigestion"><span class="num">4</span>Biodigestión</button><button class="tab" data-tab="acopios"><span class="num">5</span>Acopios / SMA</button><button class="tab" data-tab="indicadores"><span class="num">6</span>Catálogo de KPI</button><button class="tab" data-tab="datos"><span class="num">7</span>Carga de datos</button></nav>
+<nav class="tabs" id="tabs"><button class="tab active" data-tab="resumen"><span class="num">1</span>Resumen ejecutivo</button><button class="tab" data-tab="costos"><span class="num">2</span>Control de costos</button><button class="tab" data-tab="operacion"><span class="num">3</span>Operación y eficiencia</button><button class="tab" data-tab="biodigestion"><span class="num">4</span>Biodigestión</button><button class="tab" data-tab="acopios"><span class="num">5</span>Acopios / SMA</button><button class="tab" data-tab="indicadores"><span class="num">6</span>Catálogo de KPI</button><button class="tab" data-tab="datos"><span class="num">7</span>Carga de datos</button><button class="tab" data-tab="ingresosPanel">Ingresos · Real / PPTO</button></nav>
+
+<section id="ingresosPanel" class="section"><div class="panel">
+<div class="panel-heading"><div><h2>Ingresos y toneladas · Real / Presupuesto</h2><p>Ingresos netos CLP. Biogás incluye lodos y RILES de biodigestión; UP Lodos se mantiene independiente.</p></div></div>
+<div class="form-grid">
+<div class="field"><label>Clave de consulta de ingresos</label><input id="ingClave" type="password" autocomplete="off" placeholder="Clave independiente de Power Automate"></div>
+<div class="field"><label>Mes</label><input id="ingMes" type="month"></div>
+<div class="field"><label>Corte real y PPTO acumulado</label><input id="ingCorte" type="date"></div>
+<div class="field"><label>Unidad productiva</label><select id="ingUp"><option value="ALL">Todas las UP</option><option>COMPOST</option><option>LODOS</option><option>BIOGAS</option><option>RELLENO</option><option>VAL ENV</option></select></div>
+</div><div class="flex" style="margin-top:12px"><button id="ingConsultar" class="button primary">Consultar ingresos</button><button id="ingCerrar" class="button">Cerrar consulta</button><span id="ingEstado" role="status">Esperando consulta.</span></div>
+<p class="hint">La clave queda solo en memoria durante esta consulta. El corte excluye fechas futuras, pero debe ajustarse al último día con carga completa. Las fechas de entrega asignan el período. Los PPTO se suman tal como llegan de Excel.</p>
+<div class="section-label">CONSOLIDADO POR UP</div><div class="table-wrap"><table><thead><tr><th>UP</th><th>Indicador</th><th>Real al corte</th><th>PPTO al corte</th><th>Diferencia</th><th>Variación %</th><th>PPTO mes completo</th></tr></thead><tbody id="ingResumen"></tbody></table></div>
+<div class="section-label">DETALLE DIARIO AL CORTE</div><div class="table-wrap"><table><thead><tr><th>Fecha</th><th>UP</th><th>Ton real</th><th>Ton PPTO</th><th>Ingreso real CLP</th><th>Ingreso PPTO CLP</th></tr></thead><tbody id="ingDiario"></tbody></table></div>
+<div class="info" id="ingAvisos" style="margin-top:15px">Sin información recibida.</div>
+</div></section>
 <section id="resumen" class="section active"><div class="panel"><div class="panel-heading"><div><h2>Resultados · <span data-up-name>CONSOLIDADO</span> · <span data-period-name>Octubre 2026</span></h2><p>Seguimiento mensual y acumulado frente a las bases de comparación presupuestarias.</p></div><div class="pills"><span class="pill">Control de Gestión</span><span class="pill purple">Real / PPTO</span></div></div><div class="strip"><div><b>Vista:</b> cierre mensual y evolución del año</div><span id="recordCount">—</span></div><div class="kpi-grid" id="monthlyKpis"></div><div class="section-label">RESULTADOS ACUMULADOS DEL AÑO · YTD</div><div class="kpi-grid" id="ytdKpis"></div><div class="section-label">EVOLUCIÓN MENSUAL</div><div class="charts"><div class="chart-card"><h3>Ingresos · Real vs. PPTO</h3><p>MM CLP · enero a diciembre</p><div class="chart" id="chartIngresos"></div><div class="legend"><span><i class="dot" style="background:#146fb5"></i>Real</span><span><i class="dot" style="background:#9aaabd"></i>Presupuesto</span></div></div><div class="chart-card"><h3>Costos operacionales · Real vs. PPTO</h3><p>MM CLP · COGS</p><div class="chart" id="chartCostos"></div><div class="legend"><span><i class="dot" style="background:#d64b54"></i>Real</span><span><i class="dot" style="background:#9aaabd"></i>Presupuesto</span></div></div><div class="chart-card"><h3>EBITDA estimado · Real vs. PPTO</h3><p>MM CLP · Ingresos − COGS − GAV</p><div class="chart" id="chartEbitda"></div><div class="legend"><span><i class="dot" style="background:#00936a"></i>Real</span><span><i class="dot" style="background:#9aaabd"></i>Presupuesto</span></div></div></div></div></section>
 <section id="costos" class="section">
   <div class="panel">
@@ -366,6 +380,52 @@ function init(){load();
  }
 ACCOUNTS.forEach(k=>{for(let id of ['manualAccount','kpiNumerator','kpiDenominator']){let opt=document.createElement('option');opt.value=k;opt.textContent=`${LABEL[k]} (${k})`;$(id).appendChild(opt)}});$('bioChartMetric').addEventListener('change',renderBiogas);$('up').addEventListener('change',render);$('period').addEventListener('change',()=>{document.querySelector('#manualForm [name=periodo]').value=period();render()});$('accountChart').addEventListener('change',renderCosts);$('costScope').addEventListener('change',renderCosts);$('costBaseline').addEventListener('change',renderCosts);$('costExportBtn').addEventListener('click',exportCosts);document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>activate(t.dataset.tab)));$('syncExcelBtn').onclick=()=>actualizarExcel(false);$('jumpUpload').onclick=()=>activate('datos');$('importBtn').onclick=importFile;$('exportBtn').onclick=()=>download(toCsv(rows),`ecomaule_respaldo_${period()}.csv`);$('templateBtn').onclick=()=>download(toCsv([{periodo:'2026-10',up:'LODOS',cuenta:'COGS',escenario:'PPTO',valor:37480000,origen:'Excel'}, {periodo:'2026-10',up:'LODOS',cuenta:'COGS',escenario:'REAL',valor:39200000,origen:'SAP'}, {periodo:'2026-10',up:'LODOS',cuenta:'TON TRATADAS',escenario:'REAL',valor:12500,origen:'Excel'}]),'plantilla_integracion_ecomaule.csv');$('clearDemo').onclick=()=>{rows=rows.filter(r=>r.origen!=='DEMO');persist();render()};$('restoreDemo').onclick=()=>{if(confirm('¿Reemplazar los registros actuales por datos FICTICIOS? Puedes exportar un respaldo antes.')){rows=seed();persist();render()}};$('wipeBtn').onclick=()=>{if(confirm('¿Eliminar TODOS los registros guardados en este navegador? Esta acción no se puede deshacer.')){rows=[];persist();render()}};$('manualForm').onsubmit=e=>{e.preventDefault();let x=Object.fromEntries(new FormData(e.target).entries()),r=normalizedRow(x,'MANUAL');if(!r){alert('Revisa los campos y el valor.');return}if(isDemo){rows=rows.filter(r=>r.origen!=='DEMO')}merge([r]);alert('Registro guardado.');};$('newKpiBtn').onclick=()=>$('kpiDialog').showModal();$('cancelKpi').onclick=()=>$('kpiDialog').close();$('customKpiForm').onsubmit=e=>{e.preventDefault();let v=Object.fromEntries(new FormData(e.target).entries());custom.push(v);persist();renderCatalog();$('kpiDialog').close();e.target.reset()};$('kpiCatalog').addEventListener('click',e=>{let btn=e.target.closest('[data-remove]');if(btn){custom.splice(Number(btn.dataset.remove),1);persist();renderCatalog()}});['importBtn','restoreDemo','wipeBtn'].forEach(id=>$(id).disabled=true);document.querySelectorAll('#manualForm input,#manualForm select,#manualForm button').forEach(e=>e.disabled=true);$('up').value='BIOGAS';render();activate('biodigestion');actualizarExcel(true);setInterval(()=>actualizarExcel(true),60000)}
 init();
+
+// Módulo independiente: no mezcla ingresos con la carga operacional de biogás.
+let ingDatos=null;
+function ingSuma(lista,campo){const vals=lista.map(r=>r[campo]);return !vals.length||vals.some(v=>v===null||!Number.isFinite(v))?null:vals.reduce((a,b)=>a+b,0)}
+function ingNumero(v){return v===null?'—':new Intl.NumberFormat('es-CL',{maximumFractionDigits:2}).format(v)}
+function ingPintar(){
+ const d=ingDatos;if(!d)return;
+ const mes=$('ingMes').value,corte=$('ingCorte').value;
+ if(!/^\d{4}-\d{2}$/.test(mes)||!corte){$('ingEstado').textContent='Selecciona mes y fecha de corte.';return}
+ const fin=[corte,d.hoy_chile].sort()[0];
+ const unidades=['COMPOST','LODOS','BIOGAS','RELLENO','VAL ENV'].filter(u=>$('ingUp').value==='ALL'||u===$('ingUp').value);
+ const lista=d.registros.filter(r=>r.fecha.slice(0,7)===mes&&unidades.includes(r.up));
+ const ac=lista.filter(r=>r.fecha<=fin);
+ let filas=[];
+ for(const u of unidades)for(const [label,r,p] of [['Toneladas','ton_real','ton_ppto'],['Ingresos CLP','ingreso_real','ingreso_ppto']]){
+  const real=ingSuma(ac.filter(x=>x.up===u),r),base=ingSuma(ac.filter(x=>x.up===u),p),total=ingSuma(lista.filter(x=>x.up===u),p);
+  const dif=real===null||base===null?null:real-base,pc=dif===null||base===0?null:100*dif/base;
+  filas.push('<tr><td>'+safe(u)+'</td><td>'+label+'</td>'+[real,base,dif].map(v=>'<td class="num">'+ingNumero(v)+'</td>').join('')+'<td class="num">'+ingNumero(pc)+(pc===null?'':' %')+'</td><td class="num">'+ingNumero(total)+'</td></tr>');
+ }
+ $('ingResumen').innerHTML=filas.join('');
+ $('ingDiario').innerHTML=ac.map(r=>'<tr><td>'+safe(r.fecha)+'</td><td>'+safe(r.up)+'</td>'+['ton_real','ton_ppto','ingreso_real','ingreso_ppto'].map(k=>'<td class="num">'+ingNumero(r[k])+'</td>').join('')+'</tr>').join('');
+ const dias=new Set(lista.map(r=>r.fecha)).size;
+ const [a,m]=mes.split('-').map(Number),esperados=new Date(a,m,0).getDate();
+ $('ingAvisos').textContent=d.advertencias.join(' · ')+(dias<esperados?' · Mes con '+dias+' de '+esperados+' fechas: el PPTO mensual puede estar incompleto.':'')+' · Un vacío deja el agregado como sin dato; un cero sí cuenta. No se calculan EBITDA ni tarifa en este módulo.';
+ $('ingEstado').textContent='Recibido: '+new Date(d.sincronizado).toLocaleString('es-CL')+' · Corte máximo aplicado: '+fin+' · '+d.dias_recibidos+' días en origen.';
+}
+async function ingConsultar(){
+ const clave=$('ingClave').value;if(!clave){$('ingEstado').textContent='Ingresa la clave de consulta.';return}
+ $('ingConsultar').disabled=true;
+ try{
+  const respuesta=await fetch('/api/ingresos',{headers:{'X-ECOMAULE-Read-Key':clave},cache:'no-store',signal:AbortSignal.timeout(30000)});
+  const datos=await respuesta.json();if(!respuesta.ok)throw Error(datos.error||'No se pudo consultar');
+  ingDatos=datos;$('ingCorte').max=datos.hoy_chile;
+  if(!$('ingCorte').value)$('ingCorte').value=datos.hoy_chile;
+  if(!$('ingMes').value){const fechas=datos.registros.filter(r=>r.fecha<=datos.hoy_chile).map(r=>r.fecha).sort();$('ingMes').value=(fechas.at(-1)||datos.hoy_chile).slice(0,7)}
+  ingPintar();
+ }catch(e){ingDatos=null;$('ingResumen').textContent='';$('ingDiario').textContent='';$('ingAvisos').textContent='Sin datos disponibles.';$('ingEstado').textContent=e.message}
+ finally{$('ingConsultar').disabled=false}
+}
+function ingIniciar(){
+ $('ingConsultar').onclick=ingConsultar;
+ for(const id of ['ingMes','ingCorte','ingUp'])$(id).addEventListener('change',ingPintar);
+ $('ingCerrar').onclick=()=>{ingDatos=null;$('ingClave').value='';$('ingResumen').textContent='';$('ingDiario').textContent='';$('ingEstado').textContent='Consulta cerrada.';$('ingAvisos').textContent='Sin datos disponibles.'};
+}
+ingIniciar();
+
 </script>
 </body>
 </html>
