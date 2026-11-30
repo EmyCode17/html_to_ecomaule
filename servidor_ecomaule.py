@@ -372,12 +372,7 @@ class Handler(BaseHTTPRequestHandler):
         if ruta == '/health':
             return self.enviar({'status': 'ok', 'receptor_configurado': bool(os.environ.get('BIOGAS_SYNC_KEY')), 'datos_disponibles': DATOS.is_file(), 'receptor_costos_disponible': True, 'costos_disponibles': DATOS_COSTOS.is_file()})
         if ruta == '/api/ingresos':
-            clave = os.environ.get('INGRESOS_READ_KEY', '')
-            if len(clave) < 32:
-                return self.enviar({'error': 'Configura INGRESOS_READ_KEY con al menos 32 caracteres en Render'}, 503)
-            enviada = self.headers.get('X-ECOMAULE-Read-Key', '')
-            if not hmac.compare_digest(enviada.encode('utf-8'), clave.encode('utf-8')):
-                return self.enviar({'error': 'Clave de consulta incorrecta'}, 401)
+            # Piloto público autorizado: consulta sin clave; POST conserva autenticación.
             try:
                 with LOCK:
                     datos = json.loads(DATOS_INGRESOS.read_text(encoding='utf-8'))
