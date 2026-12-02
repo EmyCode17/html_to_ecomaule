@@ -26,6 +26,7 @@ HTML = RAIZ / 'ECOMAULE_Analytics_VINCULADO.html'
 DATOS = Path(os.environ.get('BIOGAS_DATA_FILE', str(Path(tempfile.gettempdir()) / 'ecomaule-biogas.json')))
 DATOS_COSTOS = Path(os.environ.get('COSTOS_DATA_FILE', str(Path(tempfile.gettempdir()) / 'ecomaule-costos.json')))
 DATOS_INGRESOS = Path(os.environ.get('INGRESOS_DATA_FILE', str(Path(tempfile.gettempdir()) / 'ecomaule-ingresos.json')))
+DATOS_ACOPIOS = Path(os.environ.get('ACOPIOS_DATA_FILE', str(Path(tempfile.gettempdir()) / 'ecomaule-acopios.json')))
 LOCK = threading.Lock()
 MAX_BODY = 5 * 1024 * 1024
 
@@ -354,6 +355,136 @@ def convertir_ingresos(payload):
             ]}
 
 
+# Este módulo se incorpora al servidor completo, sin dependencias nuevas.
+ACOPIOS_CAMPOS = {
+    'Stock Acopio Sanitario': 'stock_sanitario',
+    'Stock Acopio Orgánico': 'stock_organico',
+    'Lodo Acopio Sanitario Tratado': 'acopio_sanitario_tratado',
+    'Lodo Acopio Orgánico Tratado': 'acopio_organico_tratado',
+    'Lodo Fresco Sanitario Tratado': 'fresco_sanitario_tratado',
+    'Lodo Fresco Orgánico Tratado': 'fresco_organico_tratado',
+    'Total Tratamiento': 'total_tratamiento',
+    'Cancha Habilitada m2': 'cancha_m2',
+    'Rendimiento ton/m2': 'rendimiento_t_m2',
+    'Costo de Reforzamiento Monorelleno': 'costo_reforzamiento',
+    'Traslado de lodo a RSU': 'costo_traslado',
+    'Eliminación de los muros perimetrales': 'costo_muros',
+    'Costos Maquinaria': 'costo_maquinaria',
+    'Costos Combustible': 'costo_combustible',
+    'Costo Viruta': 'costo_viruta',
+}
+
+
+def periodo_acopio(valor):
+    texto = str(valor).strip().lower()
+    if re.fullmatch(r'\d{4}-(0[1-9]|1[0-2])', texto):
+        if not 2000 <= int(texto[:4]) <= 2199:
+            raise ValueError('Año fuera de rango')
+        return texto
+    meses = {'ene': 1, 'jan': 1, 'feb': 2, 'mar': 3, 'abr': 4, 'apr': 4,
+             'may': 5, 'jun': 6, 'jul': 7, 'ago': 8, 'aug': 8,
+             'sep': 9, 'sept': 9, 'set': 9, 'oct': 10, 'nov': 11, 'dic': 12, 'dec': 12}
+    m = re.fullmatch(r'([a-z]+)\.?\s*[-/ ]\s*(\d{2}|\d{4})', texto)
+    if m and m[1] in meses:
+        anio = int(m[2]) + (2000 if len(m[2]) == 2 else 0)
+        if not 2000 <= anio <= 2199:
+            raise ValueError('Año fuera de rango')
+        return f'{anio:04d}-{meses[m[1]]:02d}'
+    dia = fecha(valor)
+    if not 2000 <= dia.year <= 2199:
+        raise ValueError('Año fuera de rango')
+    return dia.strftime('%Y-%m')
+
+
+def numero_acopio(raw, campo):
+    if isinstance(raw, (bool, list, dict)):
+        raise ValueError('Se requiere un número o una celda vacía')
+    if raw is None or str(raw).strip() == '':
+        return None
+    if isinstance(raw, str):
+        texto = raw.strip().replace('\u00a0', '').replace(' ', '').replace('$', '')
+        if texto in ('-', '–', '—'):
+            return 0.0  # Guion contable explícito: cero; las celdas vacías siguen siendo None.
+        if campo != 'rendimiento_t_m2' and re.fullmatch(r'[+-]?\d{1,3}(?:\.\d{3})+', texto):
+            texto = texto.replace('.', '')
+        raw = texto
+    valor = importe_costos(raw)
+    numero = Decimal(valor)
+    if not campo.startswith('costo_') and numero < 0:
+        raise ValueError('Stock, tratamiento, superficie y rendimiento no pueden ser negativos')
+    return float(numero)
+
+
+def convertir_acopios(payload):
+    tabla = payload if isinstance(payload, list) else payload.get('value') if isinstance(payload, dict) else None
+    if not isinstance(tabla, list) or not 1 <= len(tabla) <= 2400:
+        raise ValueError('Se espera la tabla completa PlanAcopios (1 a 2400 meses)')
+    registros = []
+    vistos = set()
+    omitidas = 0
+    columnas_ausentes = set()
+    avisos = []
+    for n, fila in enumerate(tabla, 2):
+        if not isinstance(fila, dict):
+            raise ValueError(f'Fila {n}: debe ser un objeto')
+        normal = {}
+        for k, v in fila.items():
+            clave = encabezado_ingreso(k)
+            if clave in normal:
+                raise ValueError(f'Fila {n}: encabezado duplicado {clave}')
+            normal[clave] = v
+        if not any(normal.get(encabezado_ingreso(c)) is not None and str(normal.get(encabezado_ingreso(c))).strip()
+                   for c in ('Fecha', *ACOPIOS_CAMPOS)):
+            omitidas += 1
+            continue
+        if not {'FECHA', 'STOCK ACOPIO SANITARIO', 'STOCK ACOPIO ORGANICO'}.issubset(normal):
+            raise ValueError(f'Fila {n}: se requieren Fecha, Stock Acopio Sanitario y Stock Acopio Orgánico')
+        try:
+            periodo = periodo_acopio(normal['FECHA'])
+        except (ValueError, InvalidOperation, OverflowError) as exc:
+            raise ValueError(f'Fila {n}: Fecha no válida (ejemplo: nov-26 o una fecha Excel)') from exc
+        if periodo in vistos:
+            raise ValueError(f'Fila {n}: mes duplicado {periodo}; se espera una fila mensual')
+        vistos.add(periodo)
+        registro = {'periodo': periodo}
+        for columna, campo in ACOPIOS_CAMPOS.items():
+            encabezado = encabezado_ingreso(columna)
+            if encabezado not in normal:
+                columnas_ausentes.add(columna)
+            try:
+                registro[campo] = numero_acopio(normal.get(encabezado), campo)
+            except (ValueError, InvalidOperation) as exc:
+                raise ValueError(f'Fila {n}, {columna}: {exc}') from exc
+        stocks = [registro['stock_sanitario'], registro['stock_organico']]
+        registro['stock_total'] = sum(stocks) if all(v is not None for v in stocks) else None
+        componentes = [registro[k] for k in ('acopio_sanitario_tratado', 'acopio_organico_tratado', 'fresco_sanitario_tratado', 'fresco_organico_tratado')]
+        total = registro['total_tratamiento']
+        if total is not None and all(v is not None for v in componentes) and abs(total - sum(componentes)) > 1:
+            avisos.append(f'{periodo}: Total Tratamiento difiere de sus componentes; se conserva el total de Excel')
+        costos = [registro[k] for k in ACOPIOS_CAMPOS.values() if k.startswith('costo_')]
+        registro['costo_total'] = sum(costos) if all(v is not None for v in costos) else None
+        registros.append(registro)
+    if not registros or not any(any(r[k] is not None for k in ACOPIOS_CAMPOS.values()) for r in registros):
+        raise ValueError('No hay valores de acopios; se conserva la carga anterior')
+    avisos += [f'Sin columna: {columna}' for columna in sorted(columnas_ausentes)]
+    return {
+        'tipo': 'PLAN_ACOPIOS', 'tabla': 'PlanAcopios',
+        'sincronizado': datetime.now(timezone.utc).isoformat(timespec='seconds'),
+        'filas_recibidas': len(tabla), 'filas_omitidas': omitidas,
+        'meses': len(registros), 'meses_con_stock': sum(r['stock_total'] is not None for r in registros),
+        'registros': sorted(registros, key=lambda r: r['periodo']),
+        'advertencias': avisos,
+        'criterios': [
+            'Plan informado por Excel. La tabla no distingue real, presupuesto ni escenario SMA.',
+            'Stock mensual: se muestra tal como viene; no se suma entre meses ni se descuenta automáticamente el tratamiento.',
+            'Las fechas futuras se conservan porque pueden contener planificación.',
+            'Celda vacía = sin dato; cero o guion contable explícito = cero.',
+            'Costos en CLP según la carga; total disponible solo cuando estén informados los seis componentes.',
+            'Rendimiento se muestra como viene de Excel, sin recalcularlo ni redondearlo en origen.',
+        ],
+    }
+
+
 class Handler(BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.0'
 
@@ -370,7 +501,18 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         ruta = urlsplit(self.path).path
         if ruta == '/health':
-            return self.enviar({'status': 'ok', 'receptor_configurado': bool(os.environ.get('BIOGAS_SYNC_KEY')), 'datos_disponibles': DATOS.is_file(), 'receptor_costos_disponible': True, 'costos_disponibles': DATOS_COSTOS.is_file()})
+            return self.enviar({'status': 'ok', 'receptor_configurado': bool(os.environ.get('BIOGAS_SYNC_KEY')), 'datos_disponibles': DATOS.is_file(), 'receptor_costos_disponible': True, 'costos_disponibles': DATOS_COSTOS.is_file(), 'receptor_acopios_disponible': True, 'acopios_disponibles': DATOS_ACOPIOS.is_file()})
+        if ruta == '/api/acopios':
+            # Consulta pública del piloto. El envío sigue requiriendo la clave compartida.
+            try:
+                with LOCK:
+                    datos = json.loads(DATOS_ACOPIOS.read_text(encoding='utf-8'))
+                datos['hoy_chile'] = hoy_chile().isoformat()
+                return self.enviar(datos)
+            except FileNotFoundError:
+                return self.enviar({'error': 'Esperando el primer envío de PlanAcopios desde Power Automate'}, 503)
+            except (OSError, ValueError):
+                return self.enviar({'error': 'No se pudo leer PlanAcopios; vuelve a ejecutar el flujo'}, 503)
         if ruta == '/api/ingresos':
             # Piloto público autorizado: consulta sin clave; POST conserva autenticación.
             try:
@@ -409,7 +551,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         ruta = urlsplit(self.path).path
-        if ruta not in ('/api/biogas', '/api/costos', '/api/ingresos'):
+        if ruta not in ('/api/biogas', '/api/costos', '/api/ingresos', '/api/acopios'):
             return self.enviar({'error': 'Ruta no disponible'}, 404)
         clave = os.environ.get('BIOGAS_SYNC_KEY', '')
         if len(clave) < 32:
@@ -425,14 +567,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self.enviar({'error': 'Tamaño del envío no permitido'}, 413)
             self.connection.settimeout(30)
             payload = json.loads(self.rfile.read(tamano))
-            datos = convertir_ingresos(payload) if ruta == '/api/ingresos' else convertir_costos(payload) if ruta == '/api/costos' else convertir(payload)
+            datos = convertir_acopios(payload) if ruta == '/api/acopios' else convertir_ingresos(payload) if ruta == '/api/ingresos' else convertir_costos(payload) if ruta == '/api/costos' else convertir(payload)
         except (ValueError, UnicodeError, TimeoutError, OSError) as exc:
             return self.enviar({'error': str(exc)}, 400)
         try:
-            guardar(datos, DATOS_INGRESOS if ruta == '/api/ingresos' else DATOS_COSTOS if ruta == '/api/costos' else DATOS)
+            guardar(datos, DATOS_ACOPIOS if ruta == '/api/acopios' else DATOS_INGRESOS if ruta == '/api/ingresos' else DATOS_COSTOS if ruta == '/api/costos' else DATOS)
         except OSError:
             return self.enviar({'error': 'No se pudo guardar la carga; se debe reintentar'}, 500)
-        if ruta in ('/api/costos', '/api/ingresos'):
+        if ruta in ('/api/costos', '/api/ingresos', '/api/acopios'):
             return self.enviar({'ok': True, **{k: v for k, v in datos.items() if k != 'registros'}})
         return self.enviar({'ok': True, 'meses': datos['meses'], 'registros': datos['total'], 'indicadores': datos['indicadores_recibidos'], 'filas_diarias': datos['filas_diarias'], 'sincronizado': datos['sincronizado']})
 
