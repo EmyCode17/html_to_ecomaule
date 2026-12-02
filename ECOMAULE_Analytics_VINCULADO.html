@@ -147,7 +147,7 @@
 <p class="info">Importante: confirma si la generación se reporta en <b>m³ o Nm³</b> y la unidad de RILES. No mezcles toneladas de lodos con volumen de RILES ni sumes magnitudes distintas. Los ratios YTD deben calcularse con totales acumulados, no promedios mensuales.</p></div>
 </section>
 <section id="acopios" class="section"><div class="panel ac-shell">
-<div class="ac-hero"><div><span class="ing-eyebrow">PLAN DE ACOPIOS · ECOMAULE</span><h2>Stock y avance del tratamiento</h2><p>Acopio sanitario y orgánico · toneladas · horizonte mensual informado en Excel</p></div><span class="ac-badge">PlanAcopios</span></div>
+<div class="ac-hero"><div><span class="ing-eyebrow">PLAN DE ACOPIOS · ECOMAULE</span><h2>Stock y avance del tratamiento</h2><p>Acopio sanitario y orgánico · toneladas</p></div><span class="ac-badge">PlanAcopios</span></div>
 <div class="ac-controls"><div class="field"><label for="acMes">Mes de consulta</label><select id="acMes"><option value="">Esperando carga</option></select></div><button class="button primary" id="acActualizar">Actualizar acopios</button><span id="acEstado" role="status">Consultando PlanAcopios…</span></div>
 <p class="ac-explainer">Plan general de acopios: independiente del filtro de UP de la cabecera. No se presenta como resultado real ni como escenario SMA validado.</p>
 <div id="acTarjetas" class="ac-cards"></div>
@@ -538,9 +538,9 @@ function acDibujar(registros,seleccionado){
  const datos=acHorizonte(registros),campos=[['stock_sanitario','#1b739b','Sanitario'],['stock_organico','#099b79','Orgánico'],['stock_total','#6659b1','Total']];
  const valores=datos.flatMap(r=>campos.map(([k])=>r[k])).filter(v=>Number.isFinite(v));
  if(!valores.length){$('acGrafico').innerHTML='<div class="empty">Sin stock informado. Las celdas vacías no se dibujan como cero.</div>';return}
- const W=1000,H=330,L=82,R=26,T=28,B=56,max=Math.max(1,...valores)*1.12;
+ const W=Math.max(1000,Math.min(datos.length,60)*86+150),H=360,L=88,R=52,T=36,B=64,max=Math.max(1,...valores)*1.16;
  const x=i=>datos.length===1?(L+W-R)/2:L+(W-L-R)*i/(datos.length-1),y=v=>H-B-v/max*(H-T-B);
- let svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Stock mensual sanitario, orgánico y total en toneladas"><title>Evolución del plan de acopios. Vacíos sin interpolación.</title>';
+ let svg='<svg style="min-width:'+W+'px" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Stock mensual sanitario, orgánico y total en toneladas"><title>Evolución del plan de acopios. Vacíos sin interpolación.</title>';
  for(let i=0;i<=4;i++){const v=max*i/4;svg+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#e1eaf1" stroke-dasharray="4 5"/><text x="'+(L-10)+'" y="'+(y(v)+4)+'" text-anchor="end" fill="#7d91a5" font-size="11">'+safe(acNumero(v,0))+'</text>'}
  svg+='<text x="'+L+'" y="15" fill="#7d91a5" font-size="11">Toneladas de stock</text>';
  const seleccionadoI=datos.findIndex(r=>r.periodo===seleccionado);
@@ -553,6 +553,29 @@ function acDibujar(registros,seleccionado){
   if(tramo.length)tramos.push(tramo);
   svg+=tramos.map(p=>'<polyline points="'+p.join(' ')+'" fill="none" stroke="'+color+'" stroke-width="'+(k==='stock_total'?3:2)+'" stroke-linejoin="round"/>').join('');
   datos.forEach((r,i)=>{if(Number.isFinite(r[k]))svg+='<circle cx="'+x(i)+'" cy="'+y(r[k])+'" r="'+(r.periodo===seleccionado?5:3.5)+'" fill="white" stroke="'+color+'" stroke-width="2"><title>'+safe(r.periodo+' · '+label+': '+acNumero(r[k],1)+' t')+'</title></circle>'});
+ }
+
+ // Etiquetas visibles, con separación entre series y halo blanco para facilitar la lectura.
+ const etiquetas=[],saltoValor=Math.max(1,Math.ceil(datos.length/60));
+ for(const [k,color,label] of [...campos].reverse()){
+  const indices=datos.map((r,i)=>Number.isFinite(r[k])?i:-1).filter(i=>i>=0);
+  for(const i of indices){
+   const r=datos[i];
+   if(i%saltoValor!==0&&i!==indices[0]&&i!==indices.at(-1)&&r.periodo!==seleccionado)continue;
+   const texto=acNumero(r[k],0),ancho=texto.length*7.3+10,px=x(i);
+   const preferida=k==='stock_sanitario'?20:-14;
+   let posicion=null;
+   for(const dy of [preferida,-14,20,-32,38,-50,56,-68,74]){
+    const py=Math.max(T+10,Math.min(H-B+25,y(r[k])+dy));
+    const caja={x:px-ancho/2,y:py-12,w:ancho,h:17};
+    if(!etiquetas.some(a=>caja.x<a.x+a.w+4&&caja.x+caja.w+4>a.x&&caja.y<a.y+a.h+3&&caja.y+caja.h+3>a.y)){
+     posicion={py,caja};break;
+    }
+   }
+   if(!posicion)continue;
+   etiquetas.push(posicion.caja);
+   svg+='<text class="ac-value-label" x="'+px+'" y="'+posicion.py+'" text-anchor="middle" fill="'+color+'" font-size="12" font-weight="700" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><title>'+safe(r.periodo+' · '+label+' · toneladas')+'</title>'+safe(texto)+'</text>';
+  }
  }
  $('acGrafico').innerHTML=svg+'</svg>';
 }
