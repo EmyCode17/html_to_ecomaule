@@ -27,6 +27,7 @@ DATOS = Path(os.environ.get('BIOGAS_DATA_FILE', str(Path(tempfile.gettempdir()) 
 DATOS_COSTOS = Path(os.environ.get('COSTOS_DATA_FILE', str(Path(tempfile.gettempdir()) / 'ecomaule-costos.json')))
 DATOS_INGRESOS = Path(os.environ.get('INGRESOS_DATA_FILE', str(Path(tempfile.gettempdir()) / 'ecomaule-ingresos.json')))
 DATOS_ACOPIOS = Path(os.environ.get('ACOPIOS_DATA_FILE', str(Path(tempfile.gettempdir()) / 'ecomaule-acopios.json')))
+DATOS_SEMANALES = Path(os.environ.get('COSTOS_SEMANALES_DATA_FILE', str(Path(tempfile.gettempdir()) / 'ecomaule-costos-semanales.json')))
 LOCK = threading.Lock()
 MAX_BODY = 5 * 1024 * 1024
 
@@ -485,6 +486,104 @@ def convertir_acopios(payload):
     }
 
 
+def convertir_costos_semanales(payload):
+    tabla = payload if isinstance(payload, list) else payload.get('value') if isinstance(payload, dict) else None
+    if not isinstance(tabla, list) or not 1 <= len(tabla) <= 20000:
+        raise ValueError('Se espera la tabla completa CostosSemanales (1 a 20000 filas)')
+    requeridos = {'TIPOS DE COSTOS', 'AGRUPACION', 'CODIGO CUENTA', 'NOMBRE DE CUENTA', 'UP'}
+    registros, vistos, meses, unidades = [], set(), set(), set()
+    omitidas, negativos = 0, 0
+    columnas_periodo = None
+    for n, fila in enumerate(tabla, 2):
+        if not isinstance(fila, dict):
+            raise ValueError(f'Fila {n}: se requiere un objeto')
+        normal = {}
+        for k, valor in fila.items():
+            nombre = encabezado_ingreso(k)
+            if nombre in normal:
+                raise ValueError(f'Fila {n}: encabezado duplicado {nombre}')
+            normal[nombre] = valor
+        if not any(normal.get(k) is not None and str(normal.get(k)).strip() for k in requeridos):
+            omitidas += 1
+            continue
+        if not requeridos.issubset(normal):
+            raise ValueError('Faltan encabezados: ' + ', '.join(sorted(requeridos - normal.keys())))
+        tipo = str(normal['TIPOS DE COSTOS'] or '').strip().upper()
+        if tipo not in ('CF', 'CV'):
+            raise ValueError(f'Fila {n}: Tipos de Costos debe ser CF o CV')
+        unidad = str(normal['UP'] or '').strip().upper()
+        unidad = {'BIOGA': 'BIOGAS'}.get(unidad, unidad)
+        if unidad not in ('LODOS', 'COMPOST', 'BIOGAS', 'RELLENO', 'PLANTA'):
+            raise ValueError(f'Fila {n}: UP no reconocida: {unidad}')
+        codigo = str(normal['CODIGO CUENTA'] or '').strip()
+        if re.fullmatch(r'\d+\.0', codigo):
+            codigo = codigo[:-2]
+        if not re.fullmatch(r'\d{6,12}', codigo):
+            raise ValueError(f'Fila {n}: Código cuenta no válido')
+        if (unidad, codigo) in vistos:
+            raise ValueError(f'Fila {n}: cuenta duplicada para {unidad}: {codigo}')
+        vistos.add((unidad, codigo))
+        grupo = str(normal['AGRUPACION'] or '').strip()
+        nombre = str(normal['NOMBRE DE CUENTA'] or '').strip()
+        if not grupo or not nombre:
+            raise ValueError(f'Fila {n}: falta agrupación o nombre de cuenta')
+        periodos = {}
+        for encabezado, valor in normal.items():
+            if encabezado in requeridos or encabezado.startswith('@') or encabezado == 'ITEMINTERNALID':
+                continue
+            try:
+                periodo = periodo_acopio(encabezado)
+            except (ValueError, InvalidOperation, OverflowError):
+                # Metadatos de Excel ignorados, sin tomar columnas no mensuales como importes.
+                continue
+            if periodo in periodos:
+                raise ValueError(f'Fila {n}: dos columnas representan el mismo mes {periodo}')
+            periodos[periodo] = valor
+        if not periodos:
+            raise ValueError('No se encontraron columnas mensuales, por ejemplo nov-26 o 2026-11')
+        if columnas_periodo is None:
+            columnas_periodo = set(periodos)
+        elif set(periodos) != columnas_periodo:
+            raise ValueError(f'Fila {n}: las columnas mensuales no coinciden con las otras filas')
+        for periodo, raw in periodos.items():
+            try:
+                valor = numero_acopio(raw, 'costo_semanal')
+            except (ValueError, InvalidOperation) as exc:
+                raise ValueError(f'Fila {n}, {periodo}: {exc}') from exc
+            if valor is not None and valor < 0:
+                negativos += 1
+            registros.append({'periodo': periodo, 'up': unidad, 'codigo': codigo,
+                              'nombre': nombre, 'grupo': grupo, 'tipo': tipo, 'valor': valor})
+            meses.add(periodo)
+        unidades.add(unidad)
+    if not registros:
+        raise ValueError('No hay filas válidas de CostosSemanales; se conserva la carga anterior')
+    avisos = [
+        'Costos reales preliminares: no constituyen EERR cerrado ni presupuesto.',
+        'Consolidado planta = LODOS + COMPOST + BIOGAS + RELLENO. PLANTA informada se usa solo para conciliación.',
+        'CF y CV siguen la clasificación de Excel; CV es un costo total, no una tarifa por tonelada.',
+        'Se conservan los signos: en esta base se espera gasto positivo; negativos se consideran ajustes.',
+        'Los ceros y guiones contables son cero; las celdas vacías son datos faltantes.',
+        'La fecha de recepción indica cuándo se envió la tabla, no hasta qué día está completo cada mes.',
+        'VAL ENV no está incluida. No se infieren GAV, depreciaciones ni EBITDA a partir de esta tabla.',
+    ]
+    faltantes = {'LODOS', 'COMPOST', 'BIOGAS', 'RELLENO'} - unidades
+    if faltantes:
+        avisos.append('UP faltantes para consolidar: ' + ', '.join(sorted(faltantes)))
+    if negativos:
+        avisos.append(f'{negativos} importes negativos conservados; verificar criterio de signos')
+    orden = sorted(meses)
+    primero = int(orden[0][:4]) * 12 + int(orden[0][5:])
+    ultimo = int(orden[-1][:4]) * 12 + int(orden[-1][5:])
+    if ultimo - primero + 1 != len(orden):
+        avisos.append('Hay meses intermedios sin columna. No se rellenan con cero ni se interpolan.')
+    return {'tipo': 'COSTOS_SEMANALES', 'escenario': 'REAL_PRELIMINAR',
+            'sincronizado': datetime.now(timezone.utc).isoformat(timespec='seconds'),
+            'filas_recibidas': len(tabla), 'filas_cuentas': len(vistos), 'filas_omitidas': omitidas,
+            'meses': len(meses), 'periodos': orden, 'unidades': sorted(unidades),
+            'registros': registros, 'advertencias': avisos}
+
+
 class Handler(BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.0'
 
@@ -502,6 +601,19 @@ class Handler(BaseHTTPRequestHandler):
         ruta = urlsplit(self.path).path
         if ruta == '/health':
             return self.enviar({'status': 'ok', 'receptor_configurado': bool(os.environ.get('BIOGAS_SYNC_KEY')), 'datos_disponibles': DATOS.is_file(), 'receptor_costos_disponible': True, 'costos_disponibles': DATOS_COSTOS.is_file(), 'receptor_acopios_disponible': True, 'acopios_disponibles': DATOS_ACOPIOS.is_file()})
+        if ruta == '/api/costos-semanales':
+            try:
+                with LOCK:
+                    datos = json.loads(DATOS_SEMANALES.read_text(encoding='utf-8'))
+                datos['hoy_chile'] = hoy_chile().isoformat()
+                for r in datos['registros']:
+                    if r['periodo'] > datos['hoy_chile'][:7]:
+                        r['valor'] = None
+                return self.enviar(datos)
+            except FileNotFoundError:
+                return self.enviar({'error': 'Esperando primer envío de CostosSemanales desde Power Automate'}, 503)
+            except (OSError, ValueError):
+                return self.enviar({'error': 'No se pudieron leer costos semanales; reejecuta el flujo'}, 503)
         if ruta == '/api/acopios':
             # Consulta pública del piloto. El envío sigue requiriendo la clave compartida.
             try:
@@ -551,7 +663,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         ruta = urlsplit(self.path).path
-        if ruta not in ('/api/biogas', '/api/costos', '/api/ingresos', '/api/acopios'):
+        if ruta not in ('/api/biogas', '/api/costos', '/api/ingresos', '/api/acopios', '/api/costos-semanales'):
             return self.enviar({'error': 'Ruta no disponible'}, 404)
         clave = os.environ.get('BIOGAS_SYNC_KEY', '')
         if len(clave) < 32:
@@ -567,14 +679,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self.enviar({'error': 'Tamaño del envío no permitido'}, 413)
             self.connection.settimeout(30)
             payload = json.loads(self.rfile.read(tamano))
-            datos = convertir_acopios(payload) if ruta == '/api/acopios' else convertir_ingresos(payload) if ruta == '/api/ingresos' else convertir_costos(payload) if ruta == '/api/costos' else convertir(payload)
+            datos = convertir_costos_semanales(payload) if ruta == '/api/costos-semanales' else convertir_acopios(payload) if ruta == '/api/acopios' else convertir_ingresos(payload) if ruta == '/api/ingresos' else convertir_costos(payload) if ruta == '/api/costos' else convertir(payload)
         except (ValueError, UnicodeError, TimeoutError, OSError) as exc:
             return self.enviar({'error': str(exc)}, 400)
         try:
-            guardar(datos, DATOS_ACOPIOS if ruta == '/api/acopios' else DATOS_INGRESOS if ruta == '/api/ingresos' else DATOS_COSTOS if ruta == '/api/costos' else DATOS)
+            guardar(datos, DATOS_SEMANALES if ruta == '/api/costos-semanales' else DATOS_ACOPIOS if ruta == '/api/acopios' else DATOS_INGRESOS if ruta == '/api/ingresos' else DATOS_COSTOS if ruta == '/api/costos' else DATOS)
         except OSError:
             return self.enviar({'error': 'No se pudo guardar la carga; se debe reintentar'}, 500)
-        if ruta in ('/api/costos', '/api/ingresos', '/api/acopios'):
+        if ruta in ('/api/costos', '/api/ingresos', '/api/acopios', '/api/costos-semanales'):
             return self.enviar({'ok': True, **{k: v for k, v in datos.items() if k != 'registros'}})
         return self.enviar({'ok': True, 'meses': datos['meses'], 'registros': datos['total'], 'indicadores': datos['indicadores_recibidos'], 'filas_diarias': datos['filas_diarias'], 'sincronizado': datos['sincronizado']})
 
