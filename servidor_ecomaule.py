@@ -486,6 +486,62 @@ def convertir_acopios(payload):
     }
 
 
+
+DATOS_EERR = Path(os.environ.get('EERR_DATA_FILE', str(Path(tempfile.gettempdir()) / 'ecomaule-eerr.json')))
+UN_EERR = {'RELLENO', 'BIOGAS', 'LODOS', 'COMPOST'}
+
+def convertir_eerr(payload):
+    filas = payload.get('value') if isinstance(payload, dict) else payload
+    if not isinstance(filas, list) or not filas:
+        raise ValueError('Se requiere la tabla completa del EERR')
+    estados, registros, vistos = {}, [], set()
+    periodos = None
+    cuentas = {}
+    for n, fila in enumerate(filas, 2):
+        if not isinstance(fila, dict):
+            raise ValueError(f'Fila {n} inválida')
+        row = {encabezado_ingreso(k): v for k,v in fila.items()}
+        campos = {'UN', 'GRUPO', 'CODIGO CUENTA', 'NOMBRE DE CUENTA'}
+        if not campos.issubset(row):
+            raise ValueError('Faltan columnas de identificación del EERR')
+        meses = {}
+        for k,v in row.items():
+            if k in campos or k.startswith('@') or k == 'ITEMINTERNALID':
+                continue
+            p = periodo_acopio(k)
+            if p in meses:
+                raise ValueError(f'Mes duplicado en fila {n}')
+            meses[p] = v
+        if not meses or (periodos is not None and periodos != set(meses)):
+            raise ValueError('Revisa los encabezados mensuales')
+        periodos = set(meses)
+        unidad = encabezado_ingreso(row['UN']).removeprefix('ECOMAULE_')
+        grupo = encabezado_ingreso(row['GRUPO'])
+        if unidad == 'PLANTA' and grupo == 'VALIDACION':
+            if estados:
+                raise ValueError('Validación duplicada')
+            estados = {p: encabezado_ingreso(v) for p,v in meses.items()}
+            if any(v not in ('REAL','PPTO') for v in estados.values()):
+                raise ValueError('Cada mes debe indicar Real o Ppto')
+            continue
+        if unidad not in UN_EERR:
+            raise ValueError(f'Unidad desconocida en fila {n}')
+        codigo = str(row['CODIGO CUENTA']).strip()
+        nombre = str(row['NOMBRE DE CUENTA']).strip()
+        clave = codigo if codigo != '0' else encabezado_ingreso(nombre)
+        if (unidad, clave) in vistos:
+            raise ValueError(f'Cuenta duplicada en {unidad}: {nombre}')
+        vistos.add((unidad, clave))
+        cuentas.setdefault(unidad, set()).add(clave)
+        registros.append(dict(up=unidad, codigo=codigo, nombre=nombre, grupo=row['GRUPO'],
+                              meses={p:numero_acopio(v,'costo_eerr') for p,v in meses.items()}))
+    requeridas = {'50000000','61000000','62000000','63000000','64000000','70000000','74000000','TONELADAS'}
+    if not estados or any(not requeridas.issubset(cuentas.get(u,set())) for u in UN_EERR):
+        raise ValueError('Se requiere Validación y las cuentas principales de las cuatro unidades')
+    return dict(estados=estados, ultimo_real=max((p for p,v in estados.items() if v=='REAL'),default=None),
+                registros=registros)
+
+
 def convertir_costos_semanales(payload):
     tabla = payload if isinstance(payload, list) else payload.get('value') if isinstance(payload, dict) else None
     if not isinstance(tabla, list) or not 1 <= len(tabla) <= 20000:
@@ -599,6 +655,15 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         ruta = urlsplit(self.path).path
+        if ruta == '/api/eerr':
+            try:
+                with LOCK:
+                    datos = json.loads(DATOS_EERR.read_text(encoding='utf8'))
+                return self.enviar(datos)
+            except FileNotFoundError:
+                return self.enviar({'error':'Esperando primera carga del EERR'}, 503)
+            except (OSError, ValueError):
+                return self.enviar({'error':'No se pudo leer el EERR'}, 503)
         if ruta == '/health':
             return self.enviar({'status': 'ok', 'receptor_configurado': bool(os.environ.get('BIOGAS_SYNC_KEY')), 'datos_disponibles': DATOS.is_file(), 'receptor_costos_disponible': True, 'costos_disponibles': DATOS_COSTOS.is_file(), 'receptor_acopios_disponible': True, 'acopios_disponibles': DATOS_ACOPIOS.is_file()})
         if ruta == '/api/costos-semanales':
@@ -663,7 +728,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         ruta = urlsplit(self.path).path
-        if ruta not in ('/api/biogas', '/api/costos', '/api/ingresos', '/api/acopios', '/api/costos-semanales'):
+        if ruta not in ('/api/biogas', '/api/costos', '/api/ingresos', '/api/acopios', '/api/costos-semanales', '/api/eerr'):
             return self.enviar({'error': 'Ruta no disponible'}, 404)
         clave = os.environ.get('BIOGAS_SYNC_KEY', '')
         if len(clave) < 32:
@@ -679,14 +744,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self.enviar({'error': 'Tamaño del envío no permitido'}, 413)
             self.connection.settimeout(30)
             payload = json.loads(self.rfile.read(tamano))
-            datos = convertir_costos_semanales(payload) if ruta == '/api/costos-semanales' else convertir_acopios(payload) if ruta == '/api/acopios' else convertir_ingresos(payload) if ruta == '/api/ingresos' else convertir_costos(payload) if ruta == '/api/costos' else convertir(payload)
+            datos = convertir_eerr(payload) if ruta == '/api/eerr' else convertir_costos_semanales(payload) if ruta == '/api/costos-semanales' else convertir_acopios(payload) if ruta == '/api/acopios' else convertir_ingresos(payload) if ruta == '/api/ingresos' else convertir_costos(payload) if ruta == '/api/costos' else convertir(payload)
         except (ValueError, UnicodeError, TimeoutError, OSError) as exc:
             return self.enviar({'error': str(exc)}, 400)
         try:
-            guardar(datos, DATOS_SEMANALES if ruta == '/api/costos-semanales' else DATOS_ACOPIOS if ruta == '/api/acopios' else DATOS_INGRESOS if ruta == '/api/ingresos' else DATOS_COSTOS if ruta == '/api/costos' else DATOS)
+            guardar(datos, DATOS_EERR if ruta == '/api/eerr' else DATOS_SEMANALES if ruta == '/api/costos-semanales' else DATOS_ACOPIOS if ruta == '/api/acopios' else DATOS_INGRESOS if ruta == '/api/ingresos' else DATOS_COSTOS if ruta == '/api/costos' else DATOS)
         except OSError:
             return self.enviar({'error': 'No se pudo guardar la carga; se debe reintentar'}, 500)
-        if ruta in ('/api/costos', '/api/ingresos', '/api/acopios', '/api/costos-semanales'):
+        if ruta in ('/api/costos', '/api/ingresos', '/api/acopios', '/api/costos-semanales', '/api/eerr'):
             return self.enviar({'ok': True, **{k: v for k, v in datos.items() if k != 'registros'}})
         return self.enviar({'ok': True, 'meses': datos['meses'], 'registros': datos['total'], 'indicadores': datos['indicadores_recibidos'], 'filas_diarias': datos['filas_diarias'], 'sincronizado': datos['sincronizado']})
 
