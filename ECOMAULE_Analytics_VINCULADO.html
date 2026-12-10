@@ -86,7 +86,7 @@
 <details class="ing-details"><summary>Ver detalle diario al corte</summary><div class="table-wrap ing-daily"><table><thead><tr><th>Fecha</th><th>UP</th><th>Ton real</th><th>Ton PPTO</th><th>Ingreso real CLP</th><th>Ingreso PPTO CLP</th></tr></thead><tbody id="ingDiario"></tbody></table></div></details>
 <div class="info ing-notes" id="ingAvisos" style="margin-top:15px">Sin información recibida.</div>
 </div></section>
-<section id="resumen" class="section active"><div class="panel"><div class="panel-heading"><div><h2>Resultados · <span data-up-name>CONSOLIDADO</span> · <span data-period-name>Octubre 2026</span></h2><p>Ingresos y toneladas desde PaneldeIngresos: Real y PPTO acumulados al corte elegido en la pestaña Ingresos. Toneladas consolidadas: Compost, UP Lodos, Biogás y Relleno. Costos reales preliminares desde CostosSemanales. GAV y EBITDA pendientes de conectar; validar que costos y toneladas correspondan al mismo corte.</p></div><div class="pills"><span class="pill">Control de Gestión</span><span class="pill purple">Real / PPTO</span></div></div><div class="strip"><div><b>Vista:</b> seguimiento al corte y evolución del año</div><span id="recordCount">—</span></div><div class="kpi-grid" id="monthlyKpis"></div><div class="section-label">RESULTADOS ACUMULADOS DEL AÑO · YTD</div><div class="kpi-grid" id="ytdKpis"></div><div class="section-label">EVOLUCIÓN MENSUAL</div><div class="charts"><div class="chart-card"><h3>Ingresos · Real vs. PPTO</h3><p>MM CLP · enero a diciembre</p><div class="chart" id="chartIngresos"></div><div class="legend"><span><i class="dot" style="background:#146fb5"></i>Real</span><span><i class="dot" style="background:#9aaabd"></i>Presupuesto</span></div></div><div class="chart-card"><h3>Costos operacionales · Real vs. PPTO</h3><p>MM CLP · COGS</p><div class="chart" id="chartCostos"></div><div class="legend"><span><i class="dot" style="background:#d64b54"></i>Real</span><span><i class="dot" style="background:#9aaabd"></i>Presupuesto</span></div></div><div class="chart-card"><h3>EBITDA estimado · Real vs. PPTO</h3><p>MM CLP · Ingresos − COGS − GAV</p><div class="chart" id="chartEbitda"></div><div class="legend"><span><i class="dot" style="background:#00936a"></i>Real</span><span><i class="dot" style="background:#9aaabd"></i>Presupuesto</span></div></div></div></div></section>
+<section id="resumen" class="section active"><div class="panel"><div class="panel-heading"><div><h2>Resultados · <span data-up-name>CONSOLIDADO</span> · <span data-period-name>Octubre 2026</span></h2><p id="eerrEstado"></p></div><div class="pills"><span class="pill">Control de Gestión</span><span class="pill purple">Real / PPTO</span></div></div><div class="strip"><div><b>Vista:</b> seguimiento al corte y evolución del año</div><span id="recordCount">—</span></div><div class="kpi-grid" id="monthlyKpis"></div><details><summary>Detalle del EERR del mes</summary><table><thead><tr><th>Cuenta o indicador</th><th>Importe CLP / toneladas</th></tr></thead><tbody id="eerrDetalle"></tbody></table></details><div class="section-label">RESULTADOS ACUMULADOS DEL AÑO · YTD</div><div class="kpi-grid" id="ytdKpis"></div><div class="section-label">EVOLUCIÓN MENSUAL</div><div class="charts"><div class="chart-card"><h3>Ingresos · Real vs. PPTO</h3><p>MM CLP · enero a diciembre</p><div class="chart" id="chartIngresos"></div><div class="legend"><span><i class="dot" style="background:#146fb5"></i>Real</span><span><i class="dot" style="background:#9aaabd"></i>Presupuesto</span></div></div><div class="chart-card"><h3>Costos operacionales · Real vs. PPTO</h3><p>MM CLP · COGS</p><div class="chart" id="chartCostos"></div><div class="legend"><span><i class="dot" style="background:#d64b54"></i>Real</span><span><i class="dot" style="background:#9aaabd"></i>Presupuesto</span></div></div><div class="chart-card"><h3>EBITDA · Real vs. PPTO</h3><p>MM CLP · Ingresos menos costos operacionales sin D&amp;A y GAV</p><div class="chart" id="chartEbitda"></div><div class="legend"><span><i class="dot" style="background:#00936a"></i>Real</span><span><i class="dot" style="background:#9aaabd"></i>Presupuesto</span></div></div></div></div></section>
 <section id="costos" class="section"><div class="panel cw-shell">
 <div class="cw-hero"><div><span class="ing-eyebrow">CONTROL DE COSTOS · ECOMAULE</span><h2>Costos semanales</h2><p>Seguimiento mensual actualizado durante la semana · reales preliminares</p></div><span class="cw-beta">BETA</span></div>
 <div class="cw-controls"><div class="field"><label for="cwMes">Mes</label><input id="cwMes" type="month"></div><div class="field"><label for="cwUp">Unidad productiva</label><select id="cwUp"><option value="ALL">Consolidado planta</option><option>LODOS</option><option>COMPOST</option><option>BIOGAS</option><option>RELLENO</option></select></div><button class="button primary" id="cwActualizar">Actualizar costos</button><span id="cwEstado" role="status">Consultando CostosSemanales…</span></div>
@@ -136,6 +136,7 @@ const FINANCIAL=new Set(['INGRESOS','COGS','GAV','COMBUSTIBLE','ARRIENDO MAQUINA
 const LABEL={INGRESOS:'Ingresos',COGS:'Costos operacionales (COGS)',GAV:'Gastos de administración (GAV)',COMBUSTIBLE:'Combustible', 'ARRIENDO MAQUINARIA':'Arriendo maquinaria', VIRUTA:'Viruta', 'TON TRATADAS':'Toneladas tratadas', 'LITROS COMBUSTIBLE':'Litros combustible', 'HORAS MAQUINA':'Horas máquina','VOLUMEN VIRUTA':'Volumen de viruta (m³)','ACOPIO FINAL':'Stock real de acopio (t)','TRATAMIENTO ACOPIO':'Tratamiento desde acopio (t)','ACOPIO SMA':'Stock escenario SMA (t)','HORAS EXCAVADORA':'Horas de excavadora','VUELTAS TOLVA':'Vueltas reales de tolvas','GENERACION BIOGAS':'Generación de biogás','TON BIODIGESTION':'Toneladas tratadas en biodigestión','RILES TRATADOS':'RILES tratados','LODOS BIODIGESTION':'Lodos tratados en biodigestión'};
 const MONTHS=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 const KEY='ecomaule_cloud_biogas_v1';const CK='ecomaule_custom_kpis_v1';const UPDATE_KEY='ecomaule_updated_v1';const META_KEY='ecomaule_maestro_kpis_v03';
+let eerrDatos=null;
 let cwDatos=null,cwEnCurso=false;
 let acDatos=null,acEnCurso=false;
 let ingDatos=null,ingEnCurso=false;
@@ -150,16 +151,53 @@ function load(){try{let raw=localStorage.getItem(KEY);rows=[];custom=JSON.parse(
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(rows));localStorage.setItem(CK,JSON.stringify(custom));localStorage.setItem(META_KEY,JSON.stringify(catalogMeta));updated=new Date().toLocaleString('es-CL');localStorage.setItem(UPDATE_KEY,updated)}catch(e){alert('El navegador no pudo guardar todos los datos. Exporta el CSV de respaldo y reduce el tamaño del archivo.')} }
 function up(){return $('up').value}function period(){return $('period').value}
 function selectedRows(){return rows.filter(r=>(up()==='ALL'||r.up===up()))}
-function amount(account,scenario,p=period(),scopeUp=up()){if(['COGS','COMBUSTIBLE','ARRIENDO MAQUINARIA','VIRUTA'].includes(account))return cwMonto(account,scenario,p,scopeUp);if(account==='INGRESOS'||account==='TON TRATADAS')return ingMonto(account,scenario,p,scopeUp);let rec=rows.filter(r=>r.periodo===p&&(scopeUp==='ALL'||r.up===scopeUp)&&r.cuenta===account&&r.escenario===scenario);return rec.length?rec.reduce((s,r)=>s+r.valor,0):null}
+
+function eerrAplica(p, unidad){
+ return Boolean(eerrDatos?.estados[p]) && ['ALL','BIOGAS','LODOS','COMPOST','RELLENO'].includes(unidad);
+}
+function eerrMonto(cuenta,p,unidad){
+ const codigos={'INGRESOS':['50000000'],'COGS':['61000000','62000000','63000000','64000000'],'GAV':['70000000'],'TON TRATADAS':['Toneladas'],'EBITDA':['50000000','61000000','62000000','63000000','70000000']};
+ const claves=codigos[cuenta];
+ if(!claves)return null;
+ const filas=eerrDatos.registros.filter(r=>(unidad==='ALL'||r.up===unidad)&&claves.some(k=>k===r.codigo||k.toUpperCase()===r.nombre.toUpperCase()));
+ const total=sumVals(filas.map(r=>r.meses[p]));
+ return total===null?null:(cuenta==='COGS'||cuenta==='GAV'?-total:total);
+}
+function pintarEerr(){
+ const p=period(), u=up(), estado=eerrAplica(p,u)?eerrDatos.estados[p]:null;
+ $('eerrEstado').textContent=estado?(estado==='REAL'?'EERR real cerrado':'Seguimiento preliminar · presupuesto del EERR')+' · Último cierre: '+(eerrDatos.ultimo_real||'pendiente'):'Seguimiento preliminar · '+(eerrDatos?'Sin EERR para esta selección':'EERR pendiente de carga');
+ const grupos=new Map();
+ if(estado)for(const r of eerrDatos.registros){
+   if(u!=='ALL'&&u!==r.up)continue;
+   if(r.nombre.toUpperCase()==='UF')continue;
+   const key=r.codigo+'|'+r.nombre;
+   if(!grupos.has(key))grupos.set(key,{nombre:r.nombre,valores:[]});
+   grupos.get(key).valores.push(r.meses[p]);
+ }
+ $('eerrDetalle').innerHTML=Array.from(grupos.values(),g=>{
+   const v=sumVals(g.valores);
+   return '<tr><td>'+safe(g.nombre)+'</td><td>'+ (v===null?'—':fmt(v,g.nombre.toUpperCase()==='TONELADAS'?2:0))+'</td></tr>';
+ }).join('');
+}
+async function cargarEerr(){
+ try{
+   const response=await fetch('/api/eerr',{cache:'no-store'});
+   if(!response.ok)throw Error();
+   eerrDatos=await response.json();
+   render();
+ }catch{ $('eerrEstado').textContent='EERR pendiente de sincronización'; }
+}
+
+function amount(account,scenario,p=period(),scopeUp=up()){if(eerrAplica(p,scopeUp)&&eerrDatos.estados[p]===scenario&&['INGRESOS','COGS','GAV','TON TRATADAS'].includes(account))return eerrMonto(account,p,scopeUp);if(['COGS','COMBUSTIBLE','ARRIENDO MAQUINARIA','VIRUTA'].includes(account))return cwMonto(account,scenario,p,scopeUp);if(account==='INGRESOS'||account==='TON TRATADAS')return ingMonto(account,scenario,p,scopeUp);let rec=rows.filter(r=>r.periodo===p&&(scopeUp==='ALL'||r.up===scopeUp)&&r.cuenta===account&&r.escenario===scenario);return rec.length?rec.reduce((s,r)=>s+r.valor,0):null}
 function ratio(a,b){return a===null||b===null||b===0?null:a/b}
 function minus(a,b){return a===null||b===null?null:a-b}
 function sumVals(a){return a.length&&a.every(v=>v!==null)?a.reduce((x,y)=>x+y,0):null}
 function sumYtd(account,scenario){let [year,mo]=period().split('-').map(Number),vals=[];for(let m=1;m<=mo;m++){let v=amount(account,scenario,`${year}-${String(m).padStart(2,'0')}`);if(v!==null)vals.push(v)}return vals.length?vals.reduce((a,b)=>a+b,0):null}
 function isStockAccount(a){return a==='ACOPIO FINAL'||a==='ACOPIO SMA'}
-function eb(sc,p=period()){return minus(minus(amount('INGRESOS',sc,p),amount('COGS',sc,p)),amount('GAV',sc,p))}
-function ebYtd(sc){return minus(minus(sumYtd('INGRESOS',sc),sumYtd('COGS',sc)),sumYtd('GAV',sc))}
+function eb(sc,p=period()){if(eerrAplica(p,up())&&eerrDatos.estados[p]===sc)return eerrMonto('EBITDA',p,up());return minus(minus(amount('INGRESOS',sc,p),amount('COGS',sc,p)),amount('GAV',sc,p))}
+function ebYtd(sc){const [year,month]=period().split('-');return sumVals(Array.from({length:Number(month)},(_,i)=>eb(sc,year+'-'+String(i+1).padStart(2,'0'))))}
 function metric(label,val,base,unit='MM CLP',type='higher',financial=true){let diff=val!==null&&base!==null&&base!==0?(val/base-1)*100:null;let good=diff!==null&&(type==='lower'?diff<=0:diff>=0);return `<article class="kpi"><span class="kpi-name">${safe(label.toUpperCase())}</span><div class="value">${val===null?'—':financial?abbreviated(val):fmt(val,unit==='%'?1:0)}<span class="unit">${safe(unit)}</span></div><div class="foot"><span>PPTO ${base===null?'—':financial?abbreviated(base):fmt(base,unit==='%'?1:0)}</span><span class="delta ${diff===null?'flat':good?'good':'bad'}">${diff===null?'s/d':(diff>0?'+':'')+fmt(diff,1)+'%'}</span></div></article>`}
-function renderOverview(){let real=k=>amount(k,'REAL'),ppto=k=>amount(k,'PPTO');$('monthlyKpis').innerHTML=[metric('Ingresos',real('INGRESOS'),ppto('INGRESOS')),metric('Costos preliminares',real('COGS'),ppto('COGS'),'MM CLP','lower'),metric('GAV',real('GAV'),ppto('GAV'),'MM CLP','lower'),metric('EBITDA estimado',eb('REAL'),eb('PPTO')),metric('Toneladas tratadas',real('TON TRATADAS'),ppto('TON TRATADAS'),'t','higher',false),metric('Costo unitario preliminar',ratio(real('COGS'),real('TON TRATADAS')),ratio(ppto('COGS'),ppto('TON TRATADAS')),'CLP/t','lower',false)].join('');
+function renderOverview(){pintarEerr();let real=k=>amount(k,'REAL'),ppto=k=>amount(k,'PPTO');$('monthlyKpis').innerHTML=[metric('Ingresos',real('INGRESOS'),ppto('INGRESOS')),metric(eerrAplica(period(),up())&&eerrDatos.estados[period()]==='REAL'?'Costos operacionales EERR':'Costos preliminares',real('COGS'),ppto('COGS'),'MM CLP','lower'),metric('GAV',real('GAV'),ppto('GAV'),'MM CLP','lower'),metric('EBITDA',eb('REAL'),eb('PPTO')),metric('Toneladas tratadas',real('TON TRATADAS'),ppto('TON TRATADAS'),'t','higher',false),metric('Costo unitario',ratio(real('COGS'),real('TON TRATADAS')),ratio(ppto('COGS'),ppto('TON TRATADAS')),'CLP/t','lower',false)].join('');
 $('ytdKpis').innerHTML=[metric('Ingresos YTD',sumYtd('INGRESOS','REAL'),sumYtd('INGRESOS','PPTO')),metric('Costos YTD',sumYtd('COGS','REAL'),sumYtd('COGS','PPTO'),'MM CLP','lower'),metric('EBITDA YTD',ebYtd('REAL'),ebYtd('PPTO')),metric('Toneladas YTD',sumYtd('TON TRATADAS','REAL'),sumYtd('TON TRATADAS','PPTO'),'t','higher',false),metric('Combustible YTD',sumYtd('COMBUSTIBLE','REAL'),sumYtd('COMBUSTIBLE','PPTO'),'MM CLP','lower'),metric('Arriendo maq. YTD',sumYtd('ARRIENDO MAQUINARIA','REAL'),sumYtd('ARRIENDO MAQUINARIA','PPTO'),'MM CLP','lower')].join('');
 let year=Number(period().slice(0,4));drawLine('chartIngresos',monthly('INGRESOS','REAL',year),monthly('INGRESOS','PPTO',year),'money','#146fb5');drawLine('chartCostos',monthly('COGS','REAL',year),monthly('COGS','PPTO',year),'money','#d64b54');drawLine('chartEbitda',Array.from({length:12},(_,j)=>eb('REAL',`${year}-${String(j+1).padStart(2,'0')}`)),Array.from({length:12},(_,j)=>eb('PPTO',`${year}-${String(j+1).padStart(2,'0')}`)),'money','#00936a');}
 function monthly(account,scenario,year){return Array.from({length:12},(_,j)=>amount(account,scenario,`${year}-${String(j+1).padStart(2,'0')}`))}
@@ -232,7 +270,7 @@ function renderBiogas(){
  drawLine('chartBiogas',series('REAL'),series('PPTO'),'count','#079566',true);
  $('bioChartValues').innerHTML='<table><thead><tr><th>Mes</th><th>REAL ('+safe(unit)+')</th><th>PPTO ('+safe(unit)+')</th></tr></thead><tbody>'+MONTHS.map((m,i)=>'<tr><td>'+m+' '+year+'</td><td>'+ (series('REAL')[i]===null?'Sin datos':fmt(series('REAL')[i],2))+'</td><td>'+(series('PPTO')[i]===null?'Sin datos':fmt(series('PPTO')[i],2))+'</td></tr>').join('')+'</tbody></table>';
 }
-const BASEKPIS=[['Ingresos','INGRESOS',null,'MM CLP','SAP / Excel','Control de Gestión'],['COGS','COGS',null,'MM CLP','SAP / Excel','Control de Gestión'],['EBITDA estimado',null,null,'MM CLP','SAP / Excel','Control de Gestión'],['Costo operacional unitario','COGS','TON TRATADAS','CLP/t','SAP + Operaciones','Control de Gestión'],['Costo combustible / litro','COMBUSTIBLE','LITROS COMBUSTIBLE','CLP/L','SAP + Excel','Operaciones'],['Arriendo / hora máquina','ARRIENDO MAQUINARIA','HORAS MAQUINA','CLP/h','SAP + Excel','Operaciones'],['Consumo viruta / tonelada','VOLUMEN VIRUTA','TON TRATADAS','m³/t','Excel','Operaciones'],['Stock real acopio','ACOPIO FINAL',null,'t','Operaciones','Operaciones'],['Stock escenario SMA','ACOPIO SMA',null,'t','Plan SMA','Operaciones'],['Horas excavadora','HORAS EXCAVADORA',null,'h','Excel maquinaria','Operaciones'],['Vueltas tolvas','VUELTAS TOLVA',null,'vueltas','Excel maquinaria','Operaciones'],['Generación de biogás','GENERACION BIOGAS',null,'m³','Excel biodigestión','Operaciones'],['Toneladas tratadas en biodigestión','TON BIODIGESTION',null,'t','Excel biodigestión','Operaciones'],['RILES tratados','RILES TRATADOS',null,'m³','Excel biodigestión','Operaciones'],['Lodos tratados en biodigestión','LODOS BIODIGESTION',null,'t','Excel biodigestión','Operaciones']];
+const BASEKPIS=[['Ingresos','INGRESOS',null,'MM CLP','SAP / Excel','Control de Gestión'],['COGS','COGS',null,'MM CLP','SAP / Excel','Control de Gestión'],['EBITDA',null,null,'MM CLP','SAP / Excel','Control de Gestión'],['Costo operacional unitario','COGS','TON TRATADAS','CLP/t','SAP + Operaciones','Control de Gestión'],['Costo combustible / litro','COMBUSTIBLE','LITROS COMBUSTIBLE','CLP/L','SAP + Excel','Operaciones'],['Arriendo / hora máquina','ARRIENDO MAQUINARIA','HORAS MAQUINA','CLP/h','SAP + Excel','Operaciones'],['Consumo viruta / tonelada','VOLUMEN VIRUTA','TON TRATADAS','m³/t','Excel','Operaciones'],['Stock real acopio','ACOPIO FINAL',null,'t','Operaciones','Operaciones'],['Stock escenario SMA','ACOPIO SMA',null,'t','Plan SMA','Operaciones'],['Horas excavadora','HORAS EXCAVADORA',null,'h','Excel maquinaria','Operaciones'],['Vueltas tolvas','VUELTAS TOLVA',null,'vueltas','Excel maquinaria','Operaciones'],['Generación de biogás','GENERACION BIOGAS',null,'m³','Excel biodigestión','Operaciones'],['Toneladas tratadas en biodigestión','TON BIODIGESTION',null,'t','Excel biodigestión','Operaciones'],['RILES tratados','RILES TRATADOS',null,'m³','Excel biodigestión','Operaciones'],['Lodos tratados en biodigestión','LODOS BIODIGESTION',null,'t','Excel biodigestión','Operaciones']];
 function calculateKpi(k){
  if(k.special==='ebitda')return eb('REAL');
  const scope=(k.modulo==='BIODIGESTION')?'BIOGAS':up();
@@ -637,6 +675,7 @@ function cwIniciar(){
  cwConsultar();setInterval(cwConsultar,60000);
 }
 cwIniciar();
+cargarEerr();setInterval(cargarEerr,60000);
 
 </script>
 </body>
