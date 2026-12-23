@@ -64,6 +64,17 @@
 
 #costos .cw-shell{padding:0;overflow:hidden}.cw-hero{background:linear-gradient(115deg,#102b49,#155f87);padding:26px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:16px}.cw-hero .ing-eyebrow{color:#85d9df}.cw-hero h2{font-size:24px;margin:7px 0 8px;letter-spacing:-.5px}.cw-hero p{font-size:12px;color:#d6e6ef;margin:0}.cw-beta{padding:7px 12px;border:1px solid #73ced5;border-radius:20px;color:#a0e8e5;font-size:10px;font-weight:800;letter-spacing:1px}.cw-controls,.cw-filtros{display:flex;align-items:end;gap:14px;flex-wrap:wrap;margin:22px 24px}.cw-controls .field{min-width:190px}.cw-controls>span{font-size:11px;line-height:1.5;color:#6d8296;flex:1;min-width:230px}.cw-nota{margin:12px 24px;color:#71859a;font-size:11px;line-height:1.6}.cw-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 24px}.cw-card{padding:18px;border:1px solid #dce6ee;border-radius:12px;min-width:0}.cw-card>span{font-size:11px;font-weight:750;color:#657d96;display:block}.cw-card strong{display:block;font-size:27px;letter-spacing:-.7px;margin:13px 0 9px;overflow-wrap:anywhere}.cw-card small{font-size:10px;color:#738a9e;letter-spacing:0;margin-left:6px}.cw-card p{font-size:10px;color:#738a9e;margin:0;line-height:1.6}.cw-card.featured{background:#edf7fc;border-color:#b9dbe9}.cw-card.featured strong{color:#12577e}.cw-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px}.cw-box{padding:20px;border:1px solid #dce6ee;border-radius:12px;background:#fcfdff;min-width:0}.cw-box .cw-nota{margin:12px 0}.cw-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.cw-heading h3{font-size:16px;margin:5px 0}.cw-tag{padding:7px 10px;background:#eaf3f8;color:#346581;border-radius:20px;font-size:10px;white-space:nowrap}.cw-margin{margin:24px}.cw-group{margin-top:17px}.cw-group>div:first-child{display:flex;justify-content:space-between;gap:12px;font-size:11px;color:#47657d}.cw-track{height:7px;border-radius:8px;background:#e3ebf2;margin-top:8px;overflow:hidden}.cw-track i{height:100%;display:block;background:#247fa5;border-radius:8px}.cw-table{margin:18px 24px;border:1px solid #dce6ee;border-radius:10px}.cw-table th,.cw-details th{background:#edf3f8}.cw-table tr.total td{background:#eaf4fb;font-weight:800}.cw-reconcile,.cw-aviso{margin:22px 24px;font-size:11px;line-height:1.7}.cw-aviso{font-size:10px;background:#f4f7fa;color:#6d8092;border-color:#e1e8ee}.cw-details{border:1px solid #dce6ee;border-radius:10px;margin:22px 24px}.cw-details summary{padding:16px 18px;font-size:12px;font-weight:800;color:#345a78;cursor:pointer}.cw-filtros .field{min-width:150px;flex:1}.cw-details>.table-wrap{max-height:460px;border-top:1px solid #dce6ee}.cw-details th{position:sticky;top:0;z-index:1}.cw-details tr:nth-child(even) td{background:#fafcfe}.cw-type{font-size:10px;font-weight:800;padding:4px 7px;border-radius:5px;background:#eaf3f8;color:#1d6795}.cw-type.cv{background:#e8f6ef;color:#087750}@media(max-width:1100px){.cw-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.cw-two{grid-template-columns:1fr}}@media(max-width:600px){.cw-hero{padding:20px 16px}.cw-hero h2{font-size:21px}.cw-cards{margin:18px 16px;gap:8px}.cw-card{padding:13px}.cw-card strong{font-size:23px}.cw-two,.cw-table,.cw-details,.cw-controls,.cw-filtros,.cw-margin{margin-left:16px;margin-right:16px}.cw-heading{align-items:flex-start;flex-direction:column}.cw-controls .field{min-width:130px;flex:1}}
 
+
+#acPlan {margin:16px 0;padding:18px;border:1px solid #d4e4ef;border-radius:12px;background:#f7fbfe;color:#143c60}
+#acPlan h3 {margin:0 0 8px;font-size:17px}
+#acPlan progress {width:100%;height:14px;accent-color:#087863}
+#acPlan p {margin:6px 0;line-height:1.5}
+.ac-compara {display:grid;grid-template-columns:105px minmax(130px,1fr) 95px;align-items:center;gap:6px 12px;margin:14px 0;font-size:12px;font-variant-numeric:tabular-nums}
+.ac-compara b {grid-row:span 2}
+.ac-compara i {height:12px;border-radius:3px;display:block}
+.ac-compara span {text-align:right}
+.ac-compara.actual {background:#eff7fc;padding:9px 0}
+#acComparacion {overflow:auto}
 </style>
 </head>
 <body>
@@ -71,7 +82,7 @@
 <main class="content"><div class="intro"><article><span class="eyebrow">PLANTA</span><strong>ECOMAULE</strong><small>Control de gestión operacional</small></article><article><span class="eyebrow">UNIDAD SELECCIONADA</span><strong class="accent" id="upCaption">CONSOLIDADO</strong><small id="upHint">Todas las UP</small></article><article><span class="eyebrow">PERÍODO DE ANÁLISIS</span><strong id="periodCaption">Octubre 2026</strong><small>Comparación Real · PPTO</small></article><article><span class="eyebrow">FUENTES DE INFORMACIÓN</span><strong id="sources">Excel / SAP exportado</strong><small id="updated">Sin conexión directa a SAP</small></article></div>
 <div class="demo-banner" id="demoBanner"><div>⚠️ <strong>MODO DEMOSTRACIÓN.</strong> Todos los importes y volúmenes iniciales son FICTICIOS. Carga tus datos para reemplazarlos. No usar cifras de este prototipo para informes.</div><button class="button small" id="clearDemo">Quitar ejemplo</button></div>
 <div class="strip" style="border-color:#b2d9c8;background:#effaf4;margin-bottom:12px"><div>🟢 <b>Biodigestión desde SharePoint:</b> <span id="syncExcelInfo">Consultando última recepción...</span></div><span>BIODIGESTIÓN REAL · INGRESOS EN SU PESTAÑA Y RESUMEN</span></div>
-<nav class="tabs" id="tabs"><button class="tab active" data-tab="resumen"><span class="num">1</span>Resumen ejecutivo</button><button class="tab" data-tab="ingresosPanel"><span class="num">2</span>Ingresos · Real / PPTO</button><button class="tab" data-tab="costos"><span class="num">3</span>Control de costos</button><button class="tab" data-tab="operacion"><span class="num">4</span>Operación y eficiencia</button><button class="tab" data-tab="biodigestion"><span class="num">5</span>Biodigestión</button><button class="tab" data-tab="acopios"><span class="num">6</span>Acopios / SMA</button><button class="tab" data-tab="indicadores"><span class="num">7</span>Catálogo de KPI</button><button class="tab" data-tab="datos"><span class="num">8</span>Carga de datos</button></nav>
+<nav class="tabs" id="tabs"><button class="tab active" data-tab="resumen"><span class="num">1</span>Resumen ejecutivo</button><button class="tab" data-tab="ingresosPanel"><span class="num">2</span>Ingresos · Real / PPTO</button><button class="tab" data-tab="costos"><span class="num">3</span>Control de costos</button><button class="tab" data-tab="operacion"><span class="num">4</span>Control operacional</button><button class="tab" data-tab="biodigestion"><span class="num">5</span>Biodigestión</button><button class="tab" data-tab="acopios"><span class="num">6</span>Tratamiento de Acopios</button><button class="tab" data-tab="indicadores"><span class="num">7</span>Catálogo de KPI</button><button class="tab" data-tab="datos"><span class="num">8</span>Carga de datos</button></nav>
 
 <section id="ingresosPanel" class="section"><div class="panel ing-shell">
 <div class="panel-heading"><div><span class="ing-eyebrow">CONTROL COMERCIAL · ECOMAULE</span><h2>Ingresos y volumen operacional</h2><p>Real frente a presupuesto · Val Env se consulta por separado del consolidado de planta.</p></div></div>
@@ -82,7 +93,7 @@
 <div class="field"><label>Unidad productiva</label><select id="ingUp"><option value="ALL">Consolidado planta</option><option>COMPOST</option><option>LODOS</option><option>BIOGAS</option><option>RELLENO</option><option>VAL ENV</option></select></div>
 </div><div class="flex" style="margin-top:12px"><button id="ingConsultar" class="button primary">Actualizar ingresos</button><span id="ingEstado" role="status">Esperando consulta.</span></div>
 <p class="hint">El corte excluye fechas futuras, pero debe ajustarse al último día con carga completa. Las fechas de entrega asignan el período. Los PPTO se suman tal como llegan de Excel.</p>
-<div id="ingTarjetas" class="ing-cards"></div><div class="ing-section-head"><div><span class="ing-eyebrow">DESEMPEÑO POR UNIDAD</span><h3>Resultado al corte</h3></div><span class="ing-tag" id="ingAlcance">Consolidado planta</span></div><div id="ingBarras" class="ing-bars"></div><div class="section-label">COMPARATIVO REAL / PRESUPUESTO</div><div class="table-wrap"><table><thead><tr><th>UP</th><th>Indicador</th><th>Real al corte</th><th>PPTO al corte</th><th>Diferencia</th><th>Variación %</th><th>PPTO mes completo</th></tr></thead><tbody id="ingResumen"></tbody></table></div>
+<div id="ingTarjetas" class="ing-cards"></div><div class="ing-section-head"><div><span class="ing-eyebrow">DESEMPEÑO POR UNIDAD</span><h3>Resultado al corte</h3></div><span class="ing-tag" id="ingAlcance">Consolidado planta</span></div><div id="ingBarras" class="ing-bars"></div><div class="section-label">COMPARATIVO REAL / PRESUPUESTO</div><label for="ingUf">UF del corte en CLP · <span id="ingUfFecha"></span></label> <input id="ingUf" type="number" min="0" step="0.01" placeholder="Valor diario" style="max-width:150px;margin:0 0 12px"><div class="table-wrap"><table><thead><tr><th>UP</th><th>Indicador</th><th>Real al corte</th><th>PPTO al corte</th><th>Diferencia</th><th>Variación %</th><th>PPTO mes completo</th></tr></thead><tbody id="ingResumen"></tbody></table></div>
 <details class="ing-details"><summary>Ver detalle diario al corte</summary><div class="table-wrap ing-daily"><table><thead><tr><th>Fecha</th><th>UP</th><th>Ton real</th><th>Ton PPTO</th><th>Ingreso real CLP</th><th>Ingreso PPTO CLP</th></tr></thead><tbody id="ingDiario"></tbody></table></div></details>
 <div class="info ing-notes" id="ingAvisos" style="margin-top:15px">Sin información recibida.</div>
 </div></section>
@@ -101,7 +112,10 @@
 <div id="cwAvisos" class="info cw-aviso">Esperando primer envío de CostosSemanales.</div>
 </div></section>
 
-<section id="operacion" class="section"><div class="panel"><div class="panel-heading"><div><h2>Indicadores operacionales · <span data-up-name></span></h2><p>Relación entre volumen tratado, recursos utilizados y costos asociados.</p></div><div class="pills"><span class="pill">Litros / horas / toneladas / m³</span></div></div><div class="stat-grid" id="operationalKpis"></div><div class="section-label">RENDIMIENTO Y COSTO UNITARIO</div><div class="table-wrap"><table><thead><tr><th>Indicador</th><th class="num">Real</th><th class="num">PPTO</th><th>Modelo de cálculo</th></tr></thead><tbody id="operationalTable"></tbody></table></div></div></section>
+<section id="operacion" class="section"><div class="panel"><div class="panel-heading"><div><h2>Control operacional · <span data-period-name></span></h2><p id="opFuente"></p></div></div>
+<div class="table-wrap"><table><thead><tr><th rowspan="2">Unidad</th><th colspan="2">Toneladas</th><th colspan="2">Ingresos netos · MM CLP</th><th colspan="2">Tarifa · UF/t</th><th colspan="3">Costo unitario · <span class="opUnidad">UF/t</span></th></tr><tr><th>Real</th><th>PPTO</th><th>Real</th><th>PPTO</th><th>Real</th><th>PPTO</th><th>Fijo</th><th>Variable</th><th>Total</th></tr></thead><tbody id="opMatriz"></tbody></table></div>
+<p><label>Unidad informada en CostosSemanalesUnit <select id="opUnidad"><option>UF/t</option><option>CLP/t</option></select></label></p>
+<div class="section-label">Evolución mensual del costo unitario · <span class="opUnidad">UF/t</span></div><div class="chart" id="opSerie"></div></div><div class="panel"><div class="panel-heading"><div><h2>Indicadores operacionales · <span data-up-name></span></h2><p>Relación entre volumen tratado, recursos utilizados y costos asociados.</p></div><div class="pills"><span class="pill">Litros / horas / toneladas / m³</span></div></div><div class="stat-grid" id="operationalKpis"></div><div class="section-label">RENDIMIENTO Y COSTO UNITARIO</div><div class="table-wrap"><table><thead><tr><th>Indicador</th><th class="num">Real</th><th class="num">PPTO</th><th>Modelo de cálculo</th></tr></thead><tbody id="operationalTable"></tbody></table></div></div></section>
 <section id="biodigestion" class="section">
 <div class="panel"><div class="panel-heading"><div><h2>4 · Biodigestión — <span style="color:var(--green)">BIOGAS</span></h2><p>Generación de biogás, toneladas tratadas, RILES y lodos. Datos del período seleccionado, separados de los demás procesos.</p></div><div class="pills"><span class="pill">UP: BIOGAS</span><span class="pill purple">Real · PPTO</span></div></div>
 <div class="strip"><b>Reporte de biodigestión</b><span>Esta pestaña siempre consulta la UP BIOGAS, aunque el filtro global esté en Consolidado u otra UP.</span></div>
@@ -113,14 +127,18 @@
 <p class="info">Importante: confirma si la generación se reporta en <b>m³ o Nm³</b> y la unidad de RILES. No mezcles toneladas de lodos con volumen de RILES ni sumes magnitudes distintas. Los ratios YTD deben calcularse con totales acumulados, no promedios mensuales.</p></div>
 </section>
 <section id="acopios" class="section"><div class="panel ac-shell">
-<div class="ac-hero"><div><span class="ing-eyebrow">PLAN DE ACOPIOS · ECOMAULE</span><h2>Stock y avance del tratamiento</h2><p>Acopio sanitario y orgánico · toneladas</p></div><span class="ac-badge">PlanAcopios</span></div>
+<div class="ac-hero"><div><span class="ing-eyebrow">PLAN DE ACOPIOS · ECOMAULE</span><h2>Cumplimiento del plan de acopios</h2><p>Acopio sanitario y orgánico · toneladas</p></div><span class="ac-badge">PlanAcopios</span></div>
 <div class="ac-controls"><div class="field"><label for="acMes">Mes de consulta</label><select id="acMes"><option value="">Esperando carga</option></select></div><button class="button primary" id="acActualizar">Actualizar acopios</button><span id="acEstado" role="status">Consultando PlanAcopios…</span></div>
-<p class="ac-explainer">Plan general de acopios: independiente del filtro de UP de la cabecera. No se presenta como resultado real ni como escenario SMA validado.</p>
+<p class="ac-explainer">Plan general de acopios: independiente del filtro de UP de la cabecera. Estimación Operacional.</p>
+<div id="acPlan" aria-live="polite"></div>
 <div id="acTarjetas" class="ac-cards"></div>
+<div class="ac-chartbox"><div class="ac-title"><h3>Tratamiento mensual frente al plan · toneladas</h3></div>
+<div class="ac-legend"><span><i style="background:#087863"></i>Real estimado</span><span><i style="background:#6184bf"></i>Plan (PPTO)</span></div>
+<div id="acComparacion"></div></div>
 <div class="ac-chartbox"><div class="ac-title"><div><span class="ing-eyebrow">EVOLUCIÓN DEL STOCK</span><h3>Trayectoria mensual de los acopios</h3></div><span class="ac-tag">Stock mensual · no acumulable</span></div><div class="ac-legend"><span><i style="background:#1b739b"></i>Sanitario</span><span><i style="background:#099b79"></i>Orgánico</span><span><i style="background:#6659b1"></i>Total</span></div><div id="acGrafico" class="ac-chart" role="region" aria-label="Gráfico de evolución del stock"></div><p class="ac-explainer" id="acGraficoNota">Las celdas vacías generan interrupciones; no se dibujan como cero.</p></div>
-<div class="ac-two"><div class="ac-box"><div class="ac-title"><div><span class="ing-eyebrow">TRATAMIENTO DEL MES</span><h3>Acopio y lodo fresco</h3></div></div><div id="acTratamiento"></div></div><div class="ac-box"><div class="ac-title"><div><span class="ing-eyebrow">CAPACIDAD Y COSTOS</span><h3>Recursos informados</h3></div></div><div id="acRecursos"></div></div></div>
-<details class="ac-details" open><summary>Stock y tratamiento · detalle mensual</summary><div class="table-wrap"><table><thead><tr><th>Mes</th><th class="num">Sanitario t</th><th class="num">Orgánico t</th><th class="num">Total stock t</th><th class="num">Acopio sanitario tratado t</th><th class="num">Acopio orgánico tratado t</th><th class="num">Fresco sanitario tratado t</th><th class="num">Fresco orgánico tratado t</th><th class="num">Total tratamiento t</th><th class="num">Cancha m²</th><th class="num">Rendimiento t/m²</th></tr></thead><tbody id="acDetalle"></tbody></table></div></details>
-<details class="ac-details"><summary>Costos · detalle mensual en CLP</summary><div class="table-wrap"><table><thead><tr><th>Mes</th><th class="num">Reforzamiento monorelleno</th><th class="num">Traslado a RSU</th><th class="num">Eliminación muros</th><th class="num">Maquinaria</th><th class="num">Combustible</th><th class="num">Viruta</th><th class="num">Total informado</th></tr></thead><tbody id="acCostosDetalle"></tbody></table></div></details>
+<div class="ac-two"><div class="ac-box"><div class="ac-title"><div><span class="ing-eyebrow">TRATAMIENTO DEL MES</span><h3>Acopio y lodo fresco</h3></div></div><div id="acTratamiento"></div></div><div class="ac-box"><div class="ac-title"><div><span class="ing-eyebrow">CAPACIDAD</span><h3>Recursos informados</h3></div></div><div id="acRecursos"></div></div></div>
+<details class="ac-details" open><summary>Stock y tratamiento · detalle mensual</summary><div class="table-wrap"><table><thead><tr><th>Mes</th><th class="num">Stock Acopio Sanitario (t)</th><th class="num">Stock Acopio Orgánico (t)</th><th class="num">Total stock t</th><th class="num">Acopio sanitario tratado t</th><th class="num">Acopio orgánico tratado t</th><th class="num">Fresco sanitario tratado t</th><th class="num">Fresco orgánico tratado t</th><th class="num">Total Estimado (t)</th><th class="num">Proyección de Tratamiento (t)</th><th class="num">Cancha m²</th><th class="num">Rendimiento t/m²</th></tr></thead><tbody id="acDetalle"></tbody></table></div></details>
+
 <div id="acAvisos" class="info ac-notes">Esperando el primer envío desde Power Automate.</div>
 </div></section>
 
@@ -137,6 +155,7 @@ const LABEL={INGRESOS:'Ingresos',COGS:'Costos operacionales (COGS)',GAV:'Gastos 
 const MONTHS=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 const KEY='ecomaule_cloud_biogas_v1';const CK='ecomaule_custom_kpis_v1';const UPDATE_KEY='ecomaule_updated_v1';const META_KEY='ecomaule_maestro_kpis_v03';
 let eerrDatos=null;
+let unitDatos=null, unitEstado="Esperando CostosSemanalesUnit";
 let cwDatos=null,cwEnCurso=false;
 let acDatos=null,acEnCurso=false;
 let ingDatos=null,ingEnCurso=false;
@@ -241,7 +260,7 @@ function exportCosts(){
   const csv=items.map(r=>r.map(csvEscape).join(';')).join('\r\n');
   download(csv,`ecomaule_costos_${up()}_${period()}_${costScope().toLowerCase()}_${baseline.replace(' ','_')}.csv`);
 }
-function renderOperations(){let a=k=>amount(k,'REAL'),b=k=>amount(k,'PPTO');let specs=[['Toneladas tratadas','TON TRATADAS','t'],['Combustible','COMBUSTIBLE','MM CLP'],['Litros combustible','LITROS COMBUSTIBLE','L'],['Horas máquina','HORAS MAQUINA','h'],['Arriendo maquinaria','ARRIENDO MAQUINARIA','MM CLP'],['Viruta','VIRUTA','MM CLP'],['Volumen viruta','VOLUMEN VIRUTA','m³'],['Tratamiento de acopio','TRATAMIENTO ACOPIO','t']];$('operationalKpis').innerHTML=specs.map(([name,k,unit])=>`<div class="stat"><label>${safe(name)}</label><b>${a(k)===null?'—':unit==='MM CLP'?abbreviated(a(k),2):fmt(a(k),0)}</b><small>${unit} · PPTO: ${b(k)===null?'—':unit==='MM CLP'?abbreviated(b(k),2):fmt(b(k),0)}</small></div>`).join('');let calcs=[['Costo operacional unitario','COGS','TON TRATADAS','CLP/t','COGS / toneladas tratadas'],['Costo por litro combustible','COMBUSTIBLE','LITROS COMBUSTIBLE','CLP/L','Combustible / litros'],['Costo por hora máquina','ARRIENDO MAQUINARIA','HORAS MAQUINA','CLP/h','Arriendo maquinaria / horas'],['Consumo unitario de viruta','VOLUMEN VIRUTA','TON TRATADAS','m³/t','Volumen viruta / toneladas'],['Costo unitario de viruta','VIRUTA','TON TRATADAS','CLP/t','Viruta / toneladas']];$('operationalTable').innerHTML=calcs.map(([name,n,d,unit,formula])=>{let v=ratio(a(n),a(d)),pb=ratio(b(n),b(d));return `<tr><td><b>${safe(name)}</b></td><td class="num">${v===null?'—':fmt(v,unit==='m³/t'?4:1)} ${unit}</td><td class="num">${pb===null?'—':fmt(pb,unit==='m³/t'?4:1)} ${unit}</td><td>${safe(formula)}</td></tr>`}).join('')}
+function renderOperations(){pintarControl();let a=k=>amount(k,'REAL'),b=k=>amount(k,'PPTO');let specs=[['Toneladas tratadas','TON TRATADAS','t'],['Combustible','COMBUSTIBLE','MM CLP'],['Litros combustible','LITROS COMBUSTIBLE','L'],['Horas máquina','HORAS MAQUINA','h'],['Arriendo maquinaria','ARRIENDO MAQUINARIA','MM CLP'],['Viruta','VIRUTA','MM CLP'],['Volumen viruta','VOLUMEN VIRUTA','m³'],['Tratamiento de acopio','TRATAMIENTO ACOPIO','t']];$('operationalKpis').innerHTML=specs.map(([name,k,unit])=>`<div class="stat"><label>${safe(name)}</label><b>${a(k)===null?'—':unit==='MM CLP'?abbreviated(a(k),2):fmt(a(k),0)}</b><small>${unit} · PPTO: ${b(k)===null?'—':unit==='MM CLP'?abbreviated(b(k),2):fmt(b(k),0)}</small></div>`).join('');let calcs=[['Costo operacional unitario','COGS','TON TRATADAS','CLP/t','COGS / toneladas tratadas'],['Costo por litro combustible','COMBUSTIBLE','LITROS COMBUSTIBLE','CLP/L','Combustible / litros'],['Costo por hora máquina','ARRIENDO MAQUINARIA','HORAS MAQUINA','CLP/h','Arriendo maquinaria / horas'],['Consumo unitario de viruta','VOLUMEN VIRUTA','TON TRATADAS','m³/t','Volumen viruta / toneladas'],['Costo unitario de viruta','VIRUTA','TON TRATADAS','CLP/t','Viruta / toneladas']];$('operationalTable').innerHTML=calcs.map(([name,n,d,unit,formula])=>{let v=ratio(a(n),a(d)),pb=ratio(b(n),b(d));return `<tr><td><b>${safe(name)}</b></td><td class="num">${v===null?'—':fmt(v,unit==='m³/t'?4:1)} ${unit}</td><td class="num">${pb===null?'—':fmt(pb,unit==='m³/t'?4:1)} ${unit}</td><td>${safe(formula)}</td></tr>`}).join('')}
 
 let biogasPromedios = {};
 const BIO_METRICS=[['GENERACION BIOGAS','Generación de biogás','m³'],['TON BIODIGESTION','Toneladas tratadas','t'],['RILES TRATADOS','RILES tratados','m³'],['LODOS BIODIGESTION','Lodos tratados','t'],['BIOGAS PROMEDIO DIARIO','Biogás promedio diario del mes','m³/día']];
@@ -443,17 +462,41 @@ function ingPintar(){
  const lista=d.registros.filter(r=>r.fecha.slice(0,7)===mes&&unidades.includes(r.up));
  const ac=lista.filter(r=>r.fecha<=fin);
  let filas=[];
- for(const u of unidades)for(const [label,r,p] of [['Toneladas','ton_real','ton_ppto'],['Ingresos CLP','ingreso_real','ingreso_ppto']]){
-  const real=ingSuma(ac.filter(x=>x.up===u),r),base=ingSuma(ac.filter(x=>x.up===u),p),total=ingSuma(lista.filter(x=>x.up===u),p);
+ const ultimoDia=new Date(Number(mes.slice(0,4)),Number(mes.slice(5)),0).getDate();
+ const fechaUf=[fin,mes+'-'+ultimoDia].sort()[0];
+ const campoUf=$('ingUf');
+ if(campoUf.dataset.fecha!==fechaUf){
+  campoUf.dataset.fecha=fechaUf;
+  campoUf.value=ufPorFecha.get(fechaUf)||'';
+ }
+ $('ingUfFecha').textContent=fechaUf;
+ const uf=campoUf.valueAsNumber;
+ function tarifa(datos,escenario){
+  return ratio(ingSuma(datos,'ingreso_'+escenario),ingSuma(datos,'ton_'+escenario));
+ }
+ function fila(u,label,real,base,total){
   const dif=real===null||base===null?null:real-base,pc=dif===null||base===0?null:100*dif/base;
   filas.push('<tr><td><span class="ing-up">'+safe(u)+'</span></td><td>'+label+'</td>'+[real,base].map(v=>'<td class="num">'+ingNumero(v)+'</td>').join('')+'<td class="num '+(dif===null?'':dif>=0?'positive':'negative')+'">'+(dif!==null&&dif>0?'+':'')+ingNumero(dif)+'</td><td class="num"><span class="ing-delta '+(pc===null?'neutral':pc>=0?'good':'bad')+'">'+(pc!==null&&pc>0?'+':'')+ingNumero(pc)+(pc===null?'':' %')+'</span></td><td class="num">'+ingNumero(total)+'</td></tr>');
  }
+ function agregarTarifas(u,alCorte,delMes){
+  const valores=[tarifa(alCorte,'real'),tarifa(alCorte,'ppto'),tarifa(delMes,'ppto')];
+  fila(u,'Tarifa neta CLP/t',...valores);
+  fila(u,'Tarifa neta UF/t',...valores.map(v=>Number.isFinite(uf)&&uf>0?ratio(v,uf):null));
+ }
+ for(const u of unidades){
+  const alCorte=ac.filter(r=>r.up===u),delMes=lista.filter(r=>r.up===u);
+  for(const [label,r,p] of [['Toneladas','ton_real','ton_ppto'],['Ingresos CLP','ingreso_real','ingreso_ppto']]){
+   fila(u,label,ingSuma(alCorte,r),ingSuma(alCorte,p),ingSuma(delMes,p));
+  }
+  if(u!=='VAL ENV')agregarTarifas(u,alCorte,delMes);
+ }
+ if(unidades.length>1)agregarTarifas('PLANTA',ac,lista);
  $('ingResumen').innerHTML=filas.join('');
  ingDecorar(ac,lista,unidades,fin);
  $('ingDiario').innerHTML=ac.map(r=>'<tr><td>'+safe(r.fecha)+'</td><td>'+safe(r.up)+'</td>'+['ton_real','ton_ppto','ingreso_real','ingreso_ppto'].map(k=>'<td class="num">'+ingNumero(r[k])+'</td>').join('')+'</tr>').join('');
  const dias=new Set(lista.map(r=>r.fecha)).size;
  const [a,m]=mes.split('-').map(Number),esperados=new Date(a,m,0).getDate();
- $('ingAvisos').textContent=d.advertencias.join(' · ')+(dias<esperados?' · Mes con '+dias+' de '+esperados+' fechas: el PPTO mensual puede estar incompleto.':'')+' · Un vacío deja el agregado como sin dato; un cero sí cuenta. No se calculan EBITDA ni tarifa en este módulo.';
+ $('ingAvisos').textContent=d.advertencias.join(' · ')+(dias<esperados?' · Mes con '+dias+' de '+esperados+' fechas: el PPTO mensual puede estar incompleto.':'')+' · Un vacío deja el agregado como sin dato; un cero sí cuenta. La tarifa usa ingresos netos sobre toneladas. Real y PPTO se convierten con la UF del corte ingresada.';
  render();
  $('ingEstado').textContent='Recibido: '+new Date(d.sincronizado).toLocaleString('es-CL')+' · Corte máximo aplicado: '+fin+' · '+d.dias_recibidos+' días en origen.';
 }
@@ -470,7 +513,12 @@ async function ingConsultar(){
  }catch(e){ingDatos=null;$('ingResumen').textContent='';$('ingDiario').textContent='';$('ingAvisos').textContent='Sin datos disponibles.';$('ingEstado').textContent=e.message;$('ingTarjetas').innerHTML='';$('ingBarras').innerHTML='';render()}
  finally{ingEnCurso=false;$('ingConsultar').disabled=false}
 }
+const ufPorFecha=new Map();
 function ingIniciar(){
+ $('ingUf').addEventListener('input',event=>{
+  ufPorFecha.set(event.target.dataset.fecha,event.target.value);
+  ingPintar();
+ });
  $('ingConsultar').onclick=ingConsultar;
  for(const id of ['ingMes','ingCorte','ingUp'])$(id).addEventListener('change',ingPintar);
 
@@ -484,7 +532,7 @@ function acNumero(valor,decimales=1){return valor===null||valor===undefined?'—
 function acSuma(a,b){return a===null||a===undefined||b===null||b===undefined?null:a+b}
 function acFila(label,valor,unidad='',total=false){return '<div class="ac-break-row'+(total?' total':'')+'"><span>'+safe(label)+'</span><strong>'+acNumero(valor,unidad==='t/m²'?3:unidad==='CLP'?0:1)+(valor===null?'':' '+unidad)+'</strong></div>'}
 function acLimpiar(mensaje){
- for(const id of ['acTarjetas','acTratamiento','acRecursos','acDetalle','acCostosDetalle'])$(id).innerHTML='';
+ for(const id of ['acTarjetas','acTratamiento','acRecursos','acDetalle','acPlan','acComparacion'])$(id).innerHTML='';
  $('acGrafico').innerHTML='<div class="empty">'+safe(mensaje)+'</div>';
  $('acAvisos').textContent=mensaje;
 }
@@ -545,29 +593,67 @@ function acDibujar(registros,seleccionado){
  }
  $('acGrafico').innerHTML=svg+'</svg>';
 }
+
+function acEstimado(r){
+ if(r.periodo>acDatos.hoy_chile.slice(0,7))return null;
+ const hayActividad=[r.acopio_sanitario_tratado,r.acopio_organico_tratado,
+   r.fresco_sanitario_tratado,r.fresco_organico_tratado,r.stock_total].some(Number.isFinite);
+ return r.total_tratamiento===0&&!hayActividad?null:r.total_tratamiento;
+}
+function acTon(v){
+ return Number.isFinite(v)?acNumero(v,Number.isInteger(v)?0:1)+' t':'—';
+}
+function acAvance(registros,r){
+ const meta=r.proyeccion_tratamiento,real=acEstimado(r);
+ const base=registros.find(a=>Number.isFinite(a.acopio_sanitario_tratado)&&Number.isFinite(a.acopio_organico_tratado));
+ const hasta=registros.filter(a=>a.periodo>=base?.periodo&&a.periodo<=r.periodo);
+ const tratados=acHorizonte(hasta).map(a=>acSuma(a.acopio_sanitario_tratado,a.acopio_organico_tratado));
+ const acumulado=tratados.length&&tratados.every(Number.isFinite)&&r.periodo<=acDatos.hoy_chile.slice(0,7)
+   ?sumVals(tratados):null;
+ let estado=meta>0?'Meta mensual de '+acTon(meta)+' · Pendiente de reporte':'Sin meta mensual informada';
+ if(meta>0&&Number.isFinite(real)){
+  const avance=100*real/meta;
+  const saldo=real>=meta?'Meta alcanzada':'Faltan '+acTon(meta-real);
+  estado=acTon(real)+' de '+acTon(meta)+' · '+fmt(avance,1)+' % · '+saldo+
+   '<progress aria-label="Cumplimiento mensual" max="100" value="'+Math.min(avance,100)+'"></progress>';
+ }
+ const avanceAcopio=acumulado===null?'Acopio tratado acumulado pendiente de datos':
+   'Desde '+safe(monthName(base.periodo))+' llevamos <b>'+acTon(acumulado)+'</b> de acopio tratado';
+ const pendiente=Number.isFinite(r.stock_total)?'Quedan <b>'+acTon(r.stock_total)+'</b> de acopio por tratar':'Stock pendiente de reporte';
+ $('acPlan').innerHTML='<h3>'+estado+'</h3><p>Tratamiento del mes · acopio y lodo fresco</p><p>'+avanceAcopio+'. '+pendiente+'.</p>';
+ const meses=registros.filter(a=>Number.isFinite(acEstimado(a))||Number.isFinite(a.proyeccion_tratamiento));
+ const maximo=Math.max(1,...meses.flatMap(a=>[acEstimado(a)||0,a.proyeccion_tratamiento||0]));
+ function barra(v,color){
+  const ancho=Number.isFinite(v)?100*v/maximo:0;
+  return '<i style="background:'+color+';width:'+ancho+'%"></i><span>'+acTon(v)+'</span>';
+ }
+ $('acComparacion').innerHTML=meses.map(a=>'<div class="ac-compara'+(a.periodo===r.periodo?' actual':'')+'"><b>'+
+  safe(monthName(a.periodo))+'</b>'+barra(acEstimado(a),'#087863')+barra(a.proyeccion_tratamiento,'#6184bf')+'</div>').join('')||'Sin información de tratamiento.';
+}
 function renderStock(){
  if(!acDatos){acLimpiar('Esperando carga de PlanAcopios desde Power Automate.');return}
  const registros=acDatos.registros,seleccionado=$('acMes').value;
  const r=registros.find(r=>r.periodo===seleccionado);
  acDibujar(registros,seleccionado);
  if(!r){acLimpiar('Selecciona un mes recibido.');return}
+ acAvance(registros,r);
  const primero=registros.find(a=>a.periodo<seleccionado&&a.stock_total!==null),reduccion=primero&&r.stock_total!==null?primero.stock_total-r.stock_total:null;
  const textoCambio=reduccion===null?'Sin base anterior para comparar':(reduccion>=0?'Disminución: ':'Aumento: ')+acNumero(Math.abs(reduccion),1)+' t desde '+monthName(primero.periodo);
  const tarjeta=(titulo,v,nota,principal=false)=>'<article class="ac-card'+(principal?' featured':'')+'"><span>'+titulo+'</span><strong>'+acNumero(v,1)+'<small>t</small></strong><p>'+safe(nota)+'</p></article>';
- $('acTarjetas').innerHTML=[tarjeta('Stock total del mes',r.stock_total,textoCambio,true),tarjeta('Stock acopio sanitario',r.stock_sanitario,monthName(seleccionado)),tarjeta('Stock acopio orgánico',r.stock_organico,monthName(seleccionado)),tarjeta('Total tratamiento',r.total_tratamiento,'Total informado en Excel; incluye acopio y fresco.')].join('');
+ $('acTarjetas').innerHTML=[tarjeta('Stock total del mes',r.stock_total,textoCambio,true),tarjeta('Stock Acopio Sanitario',r.stock_sanitario,monthName(seleccionado)),tarjeta('Stock Acopio Orgánico',r.stock_organico,monthName(seleccionado)),tarjeta('Total Estimado',acEstimado(r),'Tratamiento del mes')].join('');
  $('acTratamiento').innerHTML='<div class="ac-breakdown">'+[
   acFila('Acopio sanitario tratado',r.acopio_sanitario_tratado,'t'),acFila('Acopio orgánico tratado',r.acopio_organico_tratado,'t'),
   acFila('Tratamiento desde acopio',acSuma(r.acopio_sanitario_tratado,r.acopio_organico_tratado),'t',true),
   acFila('Lodo fresco sanitario tratado',r.fresco_sanitario_tratado,'t'),acFila('Lodo fresco orgánico tratado',r.fresco_organico_tratado,'t'),
-  acFila('Total tratamiento informado',r.total_tratamiento,'t',true)
+  acFila('Total Estimado',acEstimado(r),'t',true)
  ].join('')+'</div>';
- const costos=[['Reforzamiento monorelleno','costo_reforzamiento'],['Traslado de lodo a RSU','costo_traslado'],['Eliminación de muros perimetrales','costo_muros'],['Maquinaria','costo_maquinaria'],['Combustible','costo_combustible'],['Viruta','costo_viruta']];
- $('acRecursos').innerHTML='<div class="ac-breakdown">'+acFila('Cancha habilitada',r.cancha_m2,'m²')+acFila('Rendimiento informado',r.rendimiento_t_m2,'t/m²')+costos.map(([l,k])=>acFila(l,r[k],'CLP')).join('')+acFila('Total costos',r.costo_total,'CLP',true)+'</div>';
- const columnas=['stock_sanitario','stock_organico','stock_total','acopio_sanitario_tratado','acopio_organico_tratado','fresco_sanitario_tratado','fresco_organico_tratado','total_tratamiento','cancha_m2','rendimiento_t_m2'];
- $('acDetalle').innerHTML=registros.map(a=>'<tr class="'+(a.periodo===seleccionado?'selected':'')+'"><td>'+safe(monthName(a.periodo))+'</td>'+columnas.map(k=>'<td class="num">'+acNumero(a[k],k==='rendimiento_t_m2'?3:1)+'</td>').join('')+'</tr>').join('');
- $('acCostosDetalle').innerHTML=registros.map(a=>'<tr class="'+(a.periodo===seleccionado?'selected':'')+'"><td>'+safe(monthName(a.periodo))+'</td>'+[...costos.map(([,k])=>k),'costo_total'].map(k=>'<td class="num">'+acNumero(a[k],0)+'</td>').join('')+'</tr>').join('');
- $('acGraficoNota').textContent='Horizonte: '+registros[0].periodo+' a '+registros.at(-1).periodo+'. Se incluyen meses futuros informados como plan. Los vacíos interrumpen las líneas; no se proyecta el agotamiento del stock.';
- $('acAvisos').textContent=[...acDatos.criterios,...acDatos.advertencias].join(' · ');
+ $('acRecursos').innerHTML='<div class="ac-breakdown">'+acFila('Cancha habilitada',r.cancha_m2,'m²')+
+  acFila('Rendimiento',r.rendimiento_t_m2,'t/m²')+acFila('Proyección de Tratamiento',r.proyeccion_tratamiento??null,'t',true)+'</div>';
+ const columnas=['stock_sanitario','stock_organico','stock_total','acopio_sanitario_tratado','acopio_organico_tratado','fresco_sanitario_tratado','fresco_organico_tratado','total_tratamiento','proyeccion_tratamiento','cancha_m2','rendimiento_t_m2'];
+ $('acDetalle').innerHTML=registros.map(a=>'<tr class="'+(a.periodo===seleccionado?'selected':'')+'"><td>'+safe(monthName(a.periodo))+'</td>'+columnas.map(k=>'<td class="num">'+acNumero(k==='total_tratamiento'?acEstimado(a):a[k],k==='rendimiento_t_m2'?3:1)+'</td>').join('')+'</tr>').join('');
+ $('acGraficoNota').textContent='Stock remanente informado al cierre de cada período o al último corte disponible.';
+ $('acAvisos').textContent=['Se actualiza según la operación de acopios. El resultado final corresponde al cierre mensual y puede variar entre semanas o días.',
+  ...acDatos.advertencias.filter(a=>a.includes('difiere'))].join(' ');
 }
 async function acConsultar(){
  if(acEnCurso)return;acEnCurso=true;$('acActualizar').disabled=true;
@@ -577,7 +663,7 @@ async function acConsultar(){
   if(!Array.isArray(d.registros)||!d.registros.length)throw Error('PlanAcopios no contiene meses');
   acDatos=d;const anterior=$('acMes').value;
   $('acMes').innerHTML=d.registros.map(r=>'<option value="'+safe(r.periodo)+'">'+safe(monthName(r.periodo))+'</option>').join('');
-  const conDatos=d.registros.filter(r=>r.stock_total!==null||r.total_tratamiento!==null);
+  const conDatos=d.registros.filter(r=>r.stock_total!==null||Number.isFinite(acEstimado(r)));
   const pasados=conDatos.filter(r=>r.periodo<=d.hoy_chile.slice(0,7));
   $('acMes').value=d.registros.some(r=>r.periodo===anterior)?anterior:(pasados.at(-1)||conDatos[0]||d.registros[0]).periodo;
   renderStock();
@@ -676,6 +762,43 @@ function cwIniciar(){
 }
 cwIniciar();
 cargarEerr();setInterval(cargarEerr,60000);
+
+
+function costoInformado(mes,up,tipo){
+ const unidad=up==='ALL'?'PLANTA':up;
+ const cuentas=(unitDatos?.registros||[]).filter(r=>r.periodo===mes&&r.up===unidad&&(!tipo||r.tipo===tipo));
+ return sumVals(cuentas.map(r=>r.valor));
+}
+function pintarControl(){
+ const mes=period(),unidad=up(), moneda=$('opUnidad').value;
+ const uf=eerrDatos?.registros.find(r=>r.nombre.toUpperCase()==='UF')?.meses[mes];
+ const num=v=>v===null?'—':v.toLocaleString('es-CL',{maximumFractionDigits:3});
+ const ups=unidad==='ALL'?['LODOS','COMPOST','BIOGAS','RELLENO','ALL']:[unidad];
+ $('opMatriz').innerHTML=ups.map(u=>{
+  const volumen=[],ingresos=[],tarifa=[];
+  for(const escenario of ['REAL','PPTO']){
+   const t=ingMonto('TON TRATADAS',escenario,mes,u),i=ingMonto('INGRESOS',escenario,mes,u);
+   volumen.push(t);ingresos.push(ratio(i,1e6));tarifa.push(uf>0?ratio(ratio(i,t),uf):null);
+  }
+  const valores=[...volumen,...ingresos,...tarifa,...['CF','CV',null].map(tipo=>costoInformado(mes,u,tipo))];
+  return '<tr><th>'+safe(u==='ALL'?'PLANTA':u)+'</th>'+valores.map(v=>'<td class="num">'+num(v)+'</td>').join('')+'</tr>';
+ }).join('');
+ document.querySelectorAll('.opUnidad').forEach(el=>el.textContent=moneda);
+ $('opFuente').textContent=unitEstado+' · Ingresos y toneladas al corte de Ingresos. Tarifa con UF mensual del EERR: '+(uf>0?num(uf):'pendiente')+'. Costos según la última carga mensual de Excel.';
+ const serie=Array.from({length:12},(_,i)=>costoInformado(mes.slice(0,4)+'-'+String(i+1).padStart(2,'0'),unidad,null));
+ drawLine('opSerie',serie,Array(12).fill(null),'unit','#146fb5',true);
+}
+async function consultarUnitarios(){
+ try{
+  const respuesta=await fetch('/api/costos-semanales-unit',{cache:'no-store'});
+  if(!respuesta.ok)throw Error();
+  unitDatos=await respuesta.json();
+  unitEstado='CostosSemanalesUnit · '+new Date(unitDatos.sincronizado).toLocaleString('es-CL');
+ }catch{unitEstado=unitDatos?'Mostrando última carga disponible':'Pendiente de carga de CostosSemanalesUnit';}
+ pintarControl();
+}
+$('opUnidad').onchange=pintarControl;
+consultarUnitarios();setInterval(consultarUnitarios,60000);
 
 </script>
 </body>
