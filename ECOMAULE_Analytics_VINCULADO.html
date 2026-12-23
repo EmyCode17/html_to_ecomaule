@@ -154,7 +154,7 @@ const FINANCIAL=new Set(['INGRESOS','COGS','GAV','COMBUSTIBLE','ARRIENDO MAQUINA
 const LABEL={INGRESOS:'Ingresos',COGS:'Costos operacionales (COGS)',GAV:'Gastos de administración (GAV)',COMBUSTIBLE:'Combustible', 'ARRIENDO MAQUINARIA':'Arriendo maquinaria', VIRUTA:'Viruta', 'TON TRATADAS':'Toneladas tratadas', 'LITROS COMBUSTIBLE':'Litros combustible', 'HORAS MAQUINA':'Horas máquina','VOLUMEN VIRUTA':'Volumen de viruta (m³)','ACOPIO FINAL':'Stock real de acopio (t)','TRATAMIENTO ACOPIO':'Tratamiento desde acopio (t)','ACOPIO SMA':'Stock escenario SMA (t)','HORAS EXCAVADORA':'Horas de excavadora','VUELTAS TOLVA':'Vueltas reales de tolvas','GENERACION BIOGAS':'Generación de biogás','TON BIODIGESTION':'Toneladas tratadas en biodigestión','RILES TRATADOS':'RILES tratados','LODOS BIODIGESTION':'Lodos tratados en biodigestión'};
 const MONTHS=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 const KEY='ecomaule_cloud_biogas_v1';const CK='ecomaule_custom_kpis_v1';const UPDATE_KEY='ecomaule_updated_v1';const META_KEY='ecomaule_maestro_kpis_v03';
-let eerrDatos=null;
+let eerrDatos=null, cogsDatos=null;
 let unitDatos=null, unitEstado="Esperando CostosSemanalesUnit";
 let cwDatos=null,cwEnCurso=false;
 let acDatos=null,acEnCurso=false;
@@ -185,6 +185,10 @@ function eerrMonto(cuenta,p,unidad){
 function pintarEerr(){
  const p=period(), u=up(), estado=eerrAplica(p,u)?eerrDatos.estados[p]:null;
  $('eerrEstado').textContent=estado?(estado==='REAL'?'EERR real cerrado':'Seguimiento preliminar · presupuesto del EERR')+' · Último cierre: '+(eerrDatos.ultimo_real||'pendiente'):'Seguimiento preliminar · '+(eerrDatos?'Sin EERR para esta selección':'EERR pendiente de carga');
+ if(estado!=='REAL'&&['ALL','BIOGAS','COMPOST','LODOS','RELLENO'].includes(u)){
+  $('eerrEstado').textContent='Ingresos al corte · '+(montoProvisional('COGS',p,u)===null?'Costos COGS pendientes':'Costos COGS sin depreciación')+
+   (montoProvisional('GAV',p,u)===null?' · GAV pendiente':' · GAV de COGS')+' · Último cierre: '+(eerrDatos?.ultimo_real||'pendiente');
+ }
  const grupos=new Map();
  if(estado)for(const r of eerrDatos.registros){
    if(u!=='ALL'&&u!==r.up)continue;
@@ -207,7 +211,30 @@ async function cargarEerr(){
  }catch{ $('eerrEstado').textContent='EERR pendiente de sincronización'; }
 }
 
-function amount(account,scenario,p=period(),scopeUp=up()){if(eerrAplica(p,scopeUp)&&eerrDatos.estados[p]===scenario&&['INGRESOS','COGS','GAV','TON TRATADAS'].includes(account))return eerrMonto(account,p,scopeUp);if(['COGS','COMBUSTIBLE','ARRIENDO MAQUINARIA','VIRUTA'].includes(account))return cwMonto(account,scenario,p,scopeUp);if(account==='INGRESOS'||account==='TON TRATADAS')return ingMonto(account,scenario,p,scopeUp);let rec=rows.filter(r=>r.periodo===p&&(scopeUp==='ALL'||r.up===scopeUp)&&r.cuenta===account&&r.escenario===scenario);return rec.length?rec.reduce((s,r)=>s+r.valor,0):null}
+function fuentePreliminar(p){
+ if(eerrDatos?.estados[p]==='REAL')return null;
+ if(['PRELIMINAR','PROVISIONAL'].includes(eerrDatos?.estados[p]))return eerrDatos;
+ return cogsDatos;
+}
+function montoProvisional(cuenta,p,unidad){
+ const fuente=fuentePreliminar(p);
+ if(!fuente||!fuente.estados[p]||fuente.estados[p]==='PPTO'||p>fuente.hoy_chile.slice(0,7))return null;
+ const codigos=cuenta==='GAV'?['70000000']:['61000000','62000000','63000000'];
+ const unidades=unidad==='ALL'?['LODOS','BIOGAS','COMPOST','RELLENO']:[unidad];
+ const filas=fuente.registros.filter(r=>unidades.includes(r.up)&&codigos.includes(r.codigo));
+ if(filas.length!==codigos.length*unidades.length)return null;
+ const valores=filas.map(r=>r.meses[p]);
+ return valores.every(Number.isFinite)?-sumVals(valores):null;
+}
+function amount(account,scenario,p=period(),scopeUp=up()){
+ if(eerrAplica(p,scopeUp)&&eerrDatos.estados[p]===scenario&&['INGRESOS','COGS','GAV','TON TRATADAS'].includes(account))
+  return eerrMonto(account,p,scopeUp);
+ if(scenario==='REAL'&&['COGS','GAV'].includes(account))return montoProvisional(account,p,scopeUp);
+ if(['COGS','COMBUSTIBLE','ARRIENDO MAQUINARIA','VIRUTA'].includes(account))return cwMonto(account,scenario,p,scopeUp);
+ if(account==='INGRESOS'||account==='TON TRATADAS')return ingMonto(account,scenario,p,scopeUp);
+ const rec=rows.filter(r=>r.periodo===p&&(scopeUp==='ALL'||r.up===scopeUp)&&r.cuenta===account&&r.escenario===scenario);
+ return rec.length?rec.reduce((s,r)=>s+r.valor,0):null;
+}
 function ratio(a,b){return a===null||b===null||b===0?null:a/b}
 function minus(a,b){return a===null||b===null?null:a-b}
 function sumVals(a){return a.length&&a.every(v=>v!==null)?a.reduce((x,y)=>x+y,0):null}
@@ -216,7 +243,7 @@ function isStockAccount(a){return a==='ACOPIO FINAL'||a==='ACOPIO SMA'}
 function eb(sc,p=period()){if(eerrAplica(p,up())&&eerrDatos.estados[p]===sc)return eerrMonto('EBITDA',p,up());return minus(minus(amount('INGRESOS',sc,p),amount('COGS',sc,p)),amount('GAV',sc,p))}
 function ebYtd(sc){const [year,month]=period().split('-');return sumVals(Array.from({length:Number(month)},(_,i)=>eb(sc,year+'-'+String(i+1).padStart(2,'0'))))}
 function metric(label,val,base,unit='MM CLP',type='higher',financial=true){let diff=val!==null&&base!==null&&base!==0?(val/base-1)*100:null;let good=diff!==null&&(type==='lower'?diff<=0:diff>=0);return `<article class="kpi"><span class="kpi-name">${safe(label.toUpperCase())}</span><div class="value">${val===null?'—':financial?abbreviated(val):fmt(val,unit==='%'?1:0)}<span class="unit">${safe(unit)}</span></div><div class="foot"><span>PPTO ${base===null?'—':financial?abbreviated(base):fmt(base,unit==='%'?1:0)}</span><span class="delta ${diff===null?'flat':good?'good':'bad'}">${diff===null?'s/d':(diff>0?'+':'')+fmt(diff,1)+'%'}</span></div></article>`}
-function renderOverview(){pintarEerr();let real=k=>amount(k,'REAL'),ppto=k=>amount(k,'PPTO');$('monthlyKpis').innerHTML=[metric('Ingresos',real('INGRESOS'),ppto('INGRESOS')),metric(eerrAplica(period(),up())&&eerrDatos.estados[period()]==='REAL'?'Costos operacionales EERR':'Costos preliminares',real('COGS'),ppto('COGS'),'MM CLP','lower'),metric('GAV',real('GAV'),ppto('GAV'),'MM CLP','lower'),metric('EBITDA',eb('REAL'),eb('PPTO')),metric('Toneladas tratadas',real('TON TRATADAS'),ppto('TON TRATADAS'),'t','higher',false),metric('Costo unitario',ratio(real('COGS'),real('TON TRATADAS')),ratio(ppto('COGS'),ppto('TON TRATADAS')),'CLP/t','lower',false)].join('');
+function renderOverview(){pintarEerr();let real=k=>amount(k,'REAL'),ppto=k=>amount(k,'PPTO');$('monthlyKpis').innerHTML=[metric('Ingresos',real('INGRESOS'),ppto('INGRESOS')),metric(eerrAplica(period(),up())&&eerrDatos.estados[period()]==='REAL'?'Costos operacionales EERR':'Costos preliminares',real('COGS'),ppto('COGS'),'MM CLP','lower'),metric('GAV',real('GAV'),ppto('GAV'),'MM CLP','lower'),metric(eerrDatos?.estados[period()]==='REAL'?'EBITDA':'EBITDA provisional',eb('REAL'),eb('PPTO')),metric('Toneladas tratadas',real('TON TRATADAS'),ppto('TON TRATADAS'),'t','higher',false),metric('Costo unitario',ratio(real('COGS'),real('TON TRATADAS')),ratio(ppto('COGS'),ppto('TON TRATADAS')),'CLP/t','lower',false)].join('');
 $('ytdKpis').innerHTML=[metric('Ingresos YTD',sumYtd('INGRESOS','REAL'),sumYtd('INGRESOS','PPTO')),metric('Costos YTD',sumYtd('COGS','REAL'),sumYtd('COGS','PPTO'),'MM CLP','lower'),metric('EBITDA YTD',ebYtd('REAL'),ebYtd('PPTO')),metric('Toneladas YTD',sumYtd('TON TRATADAS','REAL'),sumYtd('TON TRATADAS','PPTO'),'t','higher',false),metric('Combustible YTD',sumYtd('COMBUSTIBLE','REAL'),sumYtd('COMBUSTIBLE','PPTO'),'MM CLP','lower'),metric('Arriendo maq. YTD',sumYtd('ARRIENDO MAQUINARIA','REAL'),sumYtd('ARRIENDO MAQUINARIA','PPTO'),'MM CLP','lower')].join('');
 let year=Number(period().slice(0,4));drawLine('chartIngresos',monthly('INGRESOS','REAL',year),monthly('INGRESOS','PPTO',year),'money','#146fb5');drawLine('chartCostos',monthly('COGS','REAL',year),monthly('COGS','PPTO',year),'money','#d64b54');drawLine('chartEbitda',Array.from({length:12},(_,j)=>eb('REAL',`${year}-${String(j+1).padStart(2,'0')}`)),Array.from({length:12},(_,j)=>eb('PPTO',`${year}-${String(j+1).padStart(2,'0')}`)),'money','#00936a');}
 function monthly(account,scenario,year){return Array.from({length:12},(_,j)=>amount(account,scenario,`${year}-${String(j+1).padStart(2,'0')}`))}
@@ -605,11 +632,16 @@ function acTon(v){
 }
 function acAvance(registros,r){
  const meta=r.proyeccion_tratamiento,real=acEstimado(r);
- const base=registros.find(a=>Number.isFinite(a.acopio_sanitario_tratado)&&Number.isFinite(a.acopio_organico_tratado));
- const hasta=registros.filter(a=>a.periodo>=base?.periodo&&a.periodo<=r.periodo);
- const tratados=acHorizonte(hasta).map(a=>acSuma(a.acopio_sanitario_tratado,a.acopio_organico_tratado));
- const acumulado=tratados.length&&tratados.every(Number.isFinite)&&r.periodo<=acDatos.hoy_chile.slice(0,7)
-   ?sumVals(tratados):null;
+ const historial=acHorizonte(registros.filter(a=>a.periodo<=r.periodo));
+ function sumarDesdeInicio(valor){
+  const inicio=historial.findIndex(a=>Number.isFinite(valor(a)));
+  if(inicio<0||r.periodo>acDatos.hoy_chile.slice(0,7))return null;
+  const valores=historial.slice(inicio).map(valor);
+  if(!valores.every(Number.isFinite))return null;
+  return {desde:safe(monthName(historial[inicio].periodo)),total:acTon(sumVals(valores))};
+ }
+ const sanitario=sumarDesdeInicio(a=>a.acopio_sanitario_tratado);
+ const tratamiento=sumarDesdeInicio(acEstimado);
  let estado=meta>0?'Meta mensual de '+acTon(meta)+' · Pendiente de reporte':'Sin meta mensual informada';
  if(meta>0&&Number.isFinite(real)){
   const avance=100*real/meta;
@@ -617,10 +649,10 @@ function acAvance(registros,r){
   estado=acTon(real)+' de '+acTon(meta)+' · '+fmt(avance,1)+' % · '+saldo+
    '<progress aria-label="Cumplimiento mensual" max="100" value="'+Math.min(avance,100)+'"></progress>';
  }
- const avanceAcopio=acumulado===null?'Acopio tratado acumulado pendiente de datos':
-   'Desde '+safe(monthName(base.periodo))+' llevamos <b>'+acTon(acumulado)+'</b> de acopio tratado';
- const pendiente=Number.isFinite(r.stock_total)?'Quedan <b>'+acTon(r.stock_total)+'</b> de acopio por tratar':'Stock pendiente de reporte';
- $('acPlan').innerHTML='<h3>'+estado+'</h3><p>Tratamiento del mes · acopio y lodo fresco</p><p>'+avanceAcopio+'. '+pendiente+'.</p>';
+ const avance=sanitario?'Desde '+sanitario.desde+' llevamos <b>'+sanitario.total+' de acopio sanitario</b> tratado.':'Acopio sanitario tratado pendiente de datos.';
+ const pendiente=Number.isFinite(r.stock_sanitario)?'Quedan <b>'+acTon(r.stock_sanitario)+'</b> de acopio sanitario por tratar.':'Stock sanitario pendiente de reporte.';
+ const total=tratamiento?'Tratamiento total acumulado desde '+tratamiento.desde+' · <b>'+tratamiento.total+'</b> (acopio y fresco)':'Tratamiento acumulado pendiente de datos';
+ $('acPlan').innerHTML='<h3>'+avance+' '+pendiente+'</h3><p>'+total+'</p><p>Tratamiento del mes frente al plan · '+estado+'</p>';
  const meses=registros.filter(a=>Number.isFinite(acEstimado(a))||Number.isFinite(a.proyeccion_tratamiento));
  const maximo=Math.max(1,...meses.flatMap(a=>[acEstimado(a)||0,a.proyeccion_tratamiento||0]));
  function barra(v,color){
@@ -761,6 +793,15 @@ function cwIniciar(){
  cwConsultar();setInterval(cwConsultar,60000);
 }
 cwIniciar();
+async function consultarCogs(){
+ try{
+  const response=await fetch('/api/cogs',{cache:'no-store'});
+  cogsDatos=response.ok?await response.json():null;
+ }catch{cogsDatos=null}
+ renderOverview();
+}
+consultarCogs();
+setInterval(consultarCogs,60000);
 cargarEerr();setInterval(cargarEerr,60000);
 
 
