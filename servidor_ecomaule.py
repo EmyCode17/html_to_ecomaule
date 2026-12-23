@@ -365,6 +365,10 @@ ACOPIOS_CAMPOS = {
     'Lodo Fresco Sanitario Tratado': 'fresco_sanitario_tratado',
     'Lodo Fresco Orgánico Tratado': 'fresco_organico_tratado',
     'Total Tratamiento': 'total_tratamiento',
+    'Proyección Fresco': 'plan_fresco_organico',
+    'Proyección Fresco Sanitario': 'plan_fresco_sanitario',
+    'Proyección Acopio Orgánico': 'plan_acopio_organico',
+    'Proyección Acopio Sanitario': 'plan_acopio_sanitario',
     'Proyección de Tratamiento': 'proyeccion_tratamiento',
     'Cancha Habilitada m2': 'cancha_m2',
     'Rendimiento ton/m2': 'rendimiento_t_m2',
@@ -435,6 +439,8 @@ def convertir_acopios(payload):
             if clave in normal:
                 raise ValueError(f'Fila {n}: encabezado duplicado {clave}')
             normal[clave] = v
+        if 'PROYECCION FRESCO ORGANICO' in normal:
+            normal['PROYECCION FRESCO'] = normal['PROYECCION FRESCO ORGANICO']
         if not any(normal.get(encabezado_ingreso(c)) is not None and str(normal.get(encabezado_ingreso(c))).strip()
                    for c in ('Fecha', *ACOPIOS_CAMPOS)):
             omitidas += 1
@@ -478,7 +484,7 @@ def convertir_acopios(payload):
         'registros': sorted(registros, key=lambda r: r['periodo']),
         'advertencias': avisos,
         'criterios': [
-            'Total estimado y proyección mensual de tratamiento en toneladas.',
+            'Volúmenes de tratamiento informados en m³.',
             'Stock mensual: se muestra tal como viene; no se suma entre meses ni se descuenta automáticamente el tratamiento.',
             'Las fechas futuras se conservan porque pueden contener planificación.',
             'Celda vacía = sin dato; cero o guion contable explícito = cero.',
