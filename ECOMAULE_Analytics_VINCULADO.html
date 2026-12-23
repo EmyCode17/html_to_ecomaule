@@ -83,6 +83,12 @@
 .ac-cifras small {display:block;color:#516b83;font-size:12px}
 .ac-cifras strong {font-size:19px;font-variant-numeric:tabular-nums}
 .ac-compara.con-corte b {grid-row:span 3}
+#acResiduos .ac-grupo {display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;background:#eaf3fb;color:#134b75;padding:10px 14px;margin-top:14px;border-radius:8px 8px 0 0;font-weight:700}
+#acResiduos table {min-width:660px;width:100%;font-variant-numeric:tabular-nums}
+#acResiduos tr:last-child {font-weight:700;background:#f6f9fc}
+#acResiduos td:not(:first-child),#acResiduos th:not(:first-child){text-align:right}
+#acComparacion .ac-compara {grid-template-columns:105px minmax(100px,1fr) 115px;min-width:370px}
+#acComparacion .ac-ritmo {grid-column:2/-1;font-weight:600;font-size:12px}
 </style>
 </head>
 <body>
@@ -135,17 +141,20 @@
 <p class="info">Importante: confirma si la generación se reporta en <b>m³ o Nm³</b> y la unidad de RILES. No mezcles toneladas de lodos con volumen de RILES ni sumes magnitudes distintas. Los ratios YTD deben calcularse con totales acumulados, no promedios mensuales.</p></div>
 </section>
 <section id="acopios" class="section"><div class="panel ac-shell">
-<div class="ac-hero"><div><span class="ing-eyebrow">PLAN DE ACOPIOS · ECOMAULE</span><h2>Cumplimiento del plan de acopios</h2><p>Acopio sanitario y orgánico · toneladas</p></div><span class="ac-badge">PlanAcopios</span></div>
+<div class="ac-hero"><div><span class="ing-eyebrow">PLAN DE ACOPIOS · ECOMAULE</span><h2>Cumplimiento del plan de acopios</h2><p>Acopio sanitario y orgánico · m³</p></div><span class="ac-badge">PlanAcopios</span></div>
 <div class="ac-controls"><div class="field"><label for="acMes">Mes de consulta</label><select id="acMes"><option value="">Esperando carga</option></select></div><button class="button primary" id="acActualizar">Actualizar acopios</button><span id="acEstado" role="status">Consultando PlanAcopios…</span></div>
 <p class="ac-explainer">Plan general de acopios: independiente del filtro de UP de la cabecera. Estimación Operacional.</p>
 <div id="acPlan" aria-live="polite"></div>
 <div id="acTarjetas" class="ac-cards"></div>
-<div class="ac-chartbox"><div class="ac-title"><h3>Tratamiento mensual frente al plan · toneladas</h3></div>
-<div class="ac-legend"><span><i style="background:#087863"></i>Real estimado</span><span><i style="background:#6184bf"></i>Plan mensual (PPTO)</span><span id="acLeyendaCorte" hidden><i style="background:#cb831d"></i>Meta a la fecha</span></div>
+<div class="ac-chartbox"><div class="ac-title"><h3>Tratamiento mensual frente al plan · m³</h3></div>
+<div class="ac-legend"><span><i style="background:#087863"></i>Real tratado</span><span><i style="background:#6184bf"></i>Plan mensual (PPTO)</span><span id="acLeyendaCorte" hidden><i style="background:#cb831d"></i>Meta a la fecha</span></div>
 <div id="acComparacion"></div></div>
+<div class="ac-chartbox"><div class="ac-title"><h3>Tratamiento por tipo de residuo · m³</h3><span class="ac-tag" id="acPeriodoResiduo"></span></div>
+<div id="acResiduos"></div>
+<p class="ac-explainer">Fresco corresponde al ingreso diario tratado. Acopio corresponde al material tratado desde el stock. La diferencia compara el real con el plan al corte.</p></div>
 <div class="ac-chartbox"><div class="ac-title"><div><span class="ing-eyebrow">EVOLUCIÓN DEL STOCK</span><h3>Trayectoria mensual de los acopios</h3></div><span class="ac-tag">Stock mensual · no acumulable</span></div><div class="ac-legend"><span><i style="background:#1b739b"></i>Sanitario</span><span><i style="background:#099b79"></i>Orgánico</span><span><i style="background:#6659b1"></i>Total</span></div><div id="acGrafico" class="ac-chart" role="region" aria-label="Gráfico de evolución del stock"></div><p class="ac-explainer" id="acGraficoNota">Las celdas vacías generan interrupciones; no se dibujan como cero.</p></div>
 <div class="ac-two"><div class="ac-box"><div class="ac-title"><div><span class="ing-eyebrow">TRATAMIENTO DEL MES</span><h3>Acopio y lodo fresco</h3></div></div><div id="acTratamiento"></div></div><div class="ac-box"><div class="ac-title"><div><span class="ing-eyebrow">CAPACIDAD</span><h3>Recursos informados</h3></div></div><div id="acRecursos"></div></div></div>
-<details class="ac-details" open><summary>Stock y tratamiento · detalle mensual</summary><div class="table-wrap"><table><thead><tr><th>Mes</th><th class="num">Stock Acopio Sanitario (t)</th><th class="num">Stock Acopio Orgánico (t)</th><th class="num">Total stock t</th><th class="num">Acopio sanitario tratado t</th><th class="num">Acopio orgánico tratado t</th><th class="num">Fresco sanitario tratado t</th><th class="num">Fresco orgánico tratado t</th><th class="num">Total Estimado (t)</th><th class="num">Proyección de Tratamiento (t)</th><th class="num">Cancha m²</th><th class="num">Rendimiento t/m²</th></tr></thead><tbody id="acDetalle"></tbody></table></div></details>
+<details class="ac-details" open><summary>Stock y tratamiento · detalle mensual</summary><div class="table-wrap"><table><thead><tr><th>Mes</th><th class="num">Stock Acopio Sanitario (m³)</th><th class="num">Stock Acopio Orgánico (m³)</th><th class="num">Total stock t</th><th class="num">Acopio sanitario tratado m³</th><th class="num">Acopio orgánico tratado m³</th><th class="num">Fresco sanitario tratado m³</th><th class="num">Fresco orgánico tratado m³</th><th class="num">Total tratado (m³)</th><th class="num">Proyección de Tratamiento (m³)</th><th class="num">Cancha m²</th><th class="num">Rendimiento m³/m²</th></tr></thead><tbody id="acDetalle"></tbody></table></div></details>
 
 <div id="acAvisos" class="info ac-notes">Esperando el primer envío desde Power Automate.</div>
 </div></section>
@@ -565,9 +574,9 @@ setInterval(ingConsultar,60000);
 
 function acNumero(valor,decimales=1){return valor===null||valor===undefined?'—':fmt(valor,decimales)}
 function acSuma(a,b){return a===null||a===undefined||b===null||b===undefined?null:a+b}
-function acFila(label,valor,unidad='',total=false){return '<div class="ac-break-row'+(total?' total':'')+'"><span>'+safe(label)+'</span><strong>'+acNumero(valor,unidad==='t/m²'?3:unidad==='CLP'?0:1)+(valor===null?'':' '+unidad)+'</strong></div>'}
+function acFila(label,valor,unidad='',total=false){return '<div class="ac-break-row'+(total?' total':'')+'"><span>'+safe(label)+'</span><strong>'+acNumero(valor,unidad==='m³/m²'?3:unidad==='CLP'?0:1)+(valor===null?'':' '+unidad)+'</strong></div>'}
 function acLimpiar(mensaje){
- for(const id of ['acTarjetas','acTratamiento','acRecursos','acDetalle','acPlan','acComparacion'])$(id).innerHTML='';
+ for(const id of ['acTarjetas','acTratamiento','acRecursos','acDetalle','acPlan','acComparacion','acResiduos','acPeriodoResiduo'])$(id).innerHTML='';
  $('acGrafico').innerHTML='<div class="empty">'+safe(mensaje)+'</div>';
  $('acLeyendaCorte').hidden=true;
  $('acAvisos').textContent=mensaje;
@@ -590,9 +599,9 @@ function acDibujar(registros,seleccionado){
  if(!valores.length){$('acGrafico').innerHTML='<div class="empty">Sin stock informado. Las celdas vacías no se dibujan como cero.</div>';return}
  const W=Math.max(1000,Math.min(datos.length,60)*86+150),H=360,L=88,R=52,T=36,B=64,max=Math.max(1,...valores)*1.16;
  const x=i=>datos.length===1?(L+W-R)/2:L+(W-L-R)*i/(datos.length-1),y=v=>H-B-v/max*(H-T-B);
- let svg='<svg style="min-width:'+W+'px" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Stock mensual sanitario, orgánico y total en toneladas"><title>Evolución del plan de acopios. Vacíos sin interpolación.</title>';
+ let svg='<svg style="min-width:'+W+'px" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Stock mensual sanitario, orgánico y total en m³"><title>Evolución del plan de acopios. Vacíos sin interpolación.</title>';
  for(let i=0;i<=4;i++){const v=max*i/4;svg+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#e1eaf1" stroke-dasharray="4 5"/><text x="'+(L-10)+'" y="'+(y(v)+4)+'" text-anchor="end" fill="#7d91a5" font-size="11">'+safe(acNumero(v,0))+'</text>'}
- svg+='<text x="'+L+'" y="15" fill="#7d91a5" font-size="11">Toneladas de stock</text>';
+ svg+='<text x="'+L+'" y="15" fill="#7d91a5" font-size="11">Stock en m³</text>';
  const seleccionadoI=datos.findIndex(r=>r.periodo===seleccionado);
  if(seleccionadoI>=0)svg+='<line x1="'+x(seleccionadoI)+'" x2="'+x(seleccionadoI)+'" y1="'+T+'" y2="'+(H-B)+'" stroke="#a6b8c9" stroke-dasharray="3 5"/>';
  const salto=Math.max(1,Math.ceil(datos.length/10));
@@ -602,7 +611,7 @@ function acDibujar(registros,seleccionado){
   datos.forEach((r,i)=>{if(!Number.isFinite(r[k])){if(tramo.length)tramos.push(tramo);tramo=[]}else tramo.push(x(i)+','+y(r[k]))});
   if(tramo.length)tramos.push(tramo);
   svg+=tramos.map(p=>'<polyline points="'+p.join(' ')+'" fill="none" stroke="'+color+'" stroke-width="'+(k==='stock_total'?3:2)+'" stroke-linejoin="round"/>').join('');
-  datos.forEach((r,i)=>{if(Number.isFinite(r[k]))svg+='<circle cx="'+x(i)+'" cy="'+y(r[k])+'" r="'+(r.periodo===seleccionado?5:3.5)+'" fill="white" stroke="'+color+'" stroke-width="2"><title>'+safe(r.periodo+' · '+label+': '+acNumero(r[k],1)+' t')+'</title></circle>'});
+  datos.forEach((r,i)=>{if(Number.isFinite(r[k]))svg+='<circle cx="'+x(i)+'" cy="'+y(r[k])+'" r="'+(r.periodo===seleccionado?5:3.5)+'" fill="white" stroke="'+color+'" stroke-width="2"><title>'+safe(r.periodo+' · '+label+': '+acNumero(r[k],1)+' m³')+'</title></circle>'});
  }
 
  // Etiquetas visibles, con separación entre series y halo blanco para facilitar la lectura.
@@ -624,7 +633,7 @@ function acDibujar(registros,seleccionado){
    }
    if(!posicion)continue;
    etiquetas.push(posicion.caja);
-   svg+='<text class="ac-value-label" x="'+px+'" y="'+posicion.py+'" text-anchor="middle" fill="'+color+'" font-size="12" font-weight="700" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><title>'+safe(r.periodo+' · '+label+' · toneladas')+'</title>'+safe(texto)+'</text>';
+   svg+='<text class="ac-value-label" x="'+px+'" y="'+posicion.py+'" text-anchor="middle" fill="'+color+'" font-size="12" font-weight="700" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><title>'+safe(r.periodo+' · '+label+' · m³')+'</title>'+safe(texto)+'</text>';
   }
  }
  $('acGrafico').innerHTML=svg+'</svg>';
@@ -636,8 +645,8 @@ function acEstimado(r){
    r.fresco_sanitario_tratado,r.fresco_organico_tratado,r.stock_total].some(Number.isFinite);
  return r.total_tratamiento===0&&!hayActividad?null:r.total_tratamiento;
 }
-function acTon(v){
- return Number.isFinite(v)?acNumero(v,Number.isInteger(v)?0:1)+' t':'—';
+function acVolumen(v){
+ return Number.isFinite(v)?acNumero(v,Number.isInteger(v)?0:1)+' m³':'—';
 }
 function acMetaAlDia(r){
  const hoy=acDatos.hoy_chile;
@@ -655,14 +664,50 @@ function acCompararHoy(r,real){
  const diferencia=informado?real-meta:null;
  const saldo=informado?Math.round(diferencia*10)/10:null;
  const estado=!informado?'Pendiente de reporte':saldo===0?'En línea con el plan':
-  acTon(Math.abs(saldo))+(saldo>0?' sobre el plan':' bajo el plan');
+  acVolumen(Math.abs(saldo))+(saldo>0?' sobre el plan':' bajo el plan');
  const color=!informado?'#516b83':saldo<0?'#ad381e':'#087863';
  const cifra=(nombre,valor)=>'<div><small>'+nombre+'</small><strong>'+valor+'</strong></div>';
  return '<section class="ac-corte"><header><span>Tratamiento al '+fecha+' · Día '+dia+' de '+dias+'</span>'+
   '<span style="color:'+color+'">'+estado+'</span></header><div class="ac-cifras">'+
-  cifra('Total estimado',acTon(real))+cifra('Meta a la fecha',acTon(meta))+
+  cifra('Real tratado',acVolumen(real))+cifra('Meta a la fecha',acVolumen(meta))+
   cifra('Cumplimiento al día',informado?fmt(100*real/meta,1)+' %':'—')+
-  cifra('Meta mensual',acTon(r.proyeccion_tratamiento))+'</div></section>';
+  cifra('Meta mensual',acVolumen(r.proyeccion_tratamiento))+'</div></section>';
+}
+function acResiduos(r){
+ const fecha=acDatos.hoy_chile;
+ const mesActual=fecha.slice(0,7);
+ const futuro=r.periodo>mesActual;
+ const [anio,mes,dia]=fecha.split('-').map(Number);
+ const dias=new Date(Date.UTC(anio,mes,0)).getUTCDate();
+ const proporcion=r.periodo===mesActual?dia/dias:1;
+ $('acPeriodoResiduo').textContent=monthName(r.periodo)+(r.periodo===mesActual?' · Día '+dia+' de '+dias:'');
+ function fila(nombre,real,plan){
+  const corte=!futuro&&Number.isFinite(plan)?plan*proporcion:null;
+  const diferencia=Number.isFinite(real)&&corte!==null?real-corte:null;
+  const porcentaje=diferencia!==null&&corte>0?fmt(100*real/corte,1)+' %':'—';
+  const color=diferencia===null?'inherit':diferencia<0?'#ad381e':'#087863';
+  return '<tr><td>'+nombre+'</td><td>'+acNumero(real,1)+'</td><td>'+acNumero(corte,1)+'</td>'+
+    '<td style="color:'+color+'">'+(diferencia>0?'+':'')+acNumero(diferencia,1)+'</td>'+
+    '<td style="color:'+color+'">'+porcentaje+'</td><td>'+acNumero(plan,1)+'</td></tr>';
+ }
+ $('acResiduos').innerHTML=['sanitario','organico'].map(tipo=>{
+  const nombre=tipo==='sanitario'?'Sanitario':'Orgánico';
+  const fresco=futuro?null:r['fresco_'+tipo+'_tratado'];
+  const acopio=futuro?null:r['acopio_'+tipo+'_tratado'];
+  const planFresco=r['plan_fresco_'+tipo],planAcopio=r['plan_acopio_'+tipo];
+  return '<div class="ac-grupo"><span>'+nombre+'</span><span>Stock de acopio · '+acVolumen(r['stock_'+tipo])+'</span></div>'+
+   '<div class="table-wrap"><table><thead><tr><th>Origen</th><th>Real tratado</th><th>Plan al corte</th><th>Diferencia</th><th>Cumplimiento</th><th>Plan mensual</th></tr></thead><tbody>'+
+   fila('Fresco',fresco,planFresco)+fila('Acopio',acopio,planAcopio)+
+   fila('Total '+nombre.toLowerCase(),acSuma(fresco,acopio),acSuma(planFresco,planAcopio))+'</tbody></table></div>';
+ }).join('');
+}
+function acRitmo(r,corte){
+ const real=acEstimado(r);
+ const diferencia=Number.isFinite(real)?real-corte.meta:null;
+ const color=diferencia===null?'#526b85':diferencia<0?'#ad381e':'#087863';
+ const avance=diferencia===null?'Pendiente de reporte':fmt(100*real/corte.meta,1)+' % · '+
+   (Math.abs(diferencia)<0.05?'En línea':acVolumen(Math.abs(diferencia))+(diferencia<0?' bajo el plan':' sobre el plan'));
+ return '<div class="ac-ritmo" style="color:'+color+'">Meta al día '+corte.dia+' de '+corte.dias+' · '+acVolumen(corte.meta)+' · '+avance+'</div>';
 }
 function acAvance(registros,r){
  const meta=r.proyeccion_tratamiento,real=acEstimado(r);
@@ -672,26 +717,26 @@ function acAvance(registros,r){
   if(inicio<0||r.periodo>acDatos.hoy_chile.slice(0,7))return null;
   const valores=historial.slice(inicio).map(valor);
   if(!valores.every(Number.isFinite))return null;
-  return {desde:safe(monthName(historial[inicio].periodo)),total:acTon(sumVals(valores))};
+  return {desde:safe(monthName(historial[inicio].periodo)),total:acVolumen(sumVals(valores))};
  }
  const sanitario=sumarDesdeInicio(a=>a.acopio_sanitario_tratado);
  const tratamiento=sumarDesdeInicio(acEstimado);
- let estado=meta>0?'Meta mensual de '+acTon(meta)+' · Pendiente de reporte':'Sin meta mensual informada';
+ let estado=meta>0?'Meta mensual de '+acVolumen(meta)+' · Pendiente de reporte':'Sin meta mensual informada';
  if(meta>0&&Number.isFinite(real)){
   const avance=100*real/meta;
-  const saldo=real>=meta?'Meta alcanzada':'Faltan '+acTon(meta-real);
-  estado=acTon(real)+' de '+acTon(meta)+' · '+fmt(avance,1)+' % · '+saldo+
+  const saldo=real>=meta?'Meta alcanzada':'Faltan '+acVolumen(meta-real);
+  estado=acVolumen(real)+' de '+acVolumen(meta)+' · '+fmt(avance,1)+' % · '+saldo+
    '<progress aria-label="Cumplimiento mensual" max="100" value="'+Math.min(avance,100)+'"></progress>';
  }
  const avance=sanitario?'Desde '+sanitario.desde+' llevamos <b>'+sanitario.total+' de acopio sanitario</b> tratado.':'Acopio sanitario tratado pendiente de datos.';
- const pendiente=Number.isFinite(r.stock_sanitario)?'Quedan <b>'+acTon(r.stock_sanitario)+'</b> de acopio sanitario por tratar.':'Stock sanitario pendiente de reporte.';
+ const pendiente=Number.isFinite(r.stock_sanitario)?'Quedan <b>'+acVolumen(r.stock_sanitario)+'</b> de acopio sanitario por tratar.':'Stock sanitario pendiente de reporte.';
  const total=tratamiento?'Tratamiento total acumulado desde '+tratamiento.desde+' · <b>'+tratamiento.total+'</b> (acopio y fresco)':'Tratamiento acumulado pendiente de datos';
  $('acPlan').innerHTML='<h3>'+avance+' '+pendiente+'</h3>'+acCompararHoy(r,real)+'<p>'+total+'</p><p>Tratamiento del mes frente al plan · '+estado+'</p>';
  const meses=registros.filter(a=>Number.isFinite(acEstimado(a))||Number.isFinite(a.proyeccion_tratamiento));
  const maximo=Math.max(1,...meses.flatMap(a=>[acEstimado(a)||0,a.proyeccion_tratamiento||0]));
  function barra(v,color){
   const ancho=Number.isFinite(v)?100*v/maximo:0;
-  return '<i style="background:'+color+';width:'+ancho+'%"></i><span>'+acTon(v)+'</span>';
+  return '<i style="background:'+color+';width:'+ancho+'%"></i><span>'+acVolumen(v)+'</span>';
  }
  $('acLeyendaCorte').hidden=!meses.some(acMetaAlDia);
  $('acComparacion').innerHTML=meses.map(a=>{
@@ -699,30 +744,31 @@ function acAvance(registros,r){
   const clase='ac-compara'+(a.periodo===r.periodo?' actual':'')+(corte?' con-corte':'');
   return '<div class="'+clase+'"><b>'+safe(monthName(a.periodo))+'</b>'+
     barra(acEstimado(a),'#087863')+barra(a.proyeccion_tratamiento,'#6184bf')+
-    (corte?barra(corte.meta,'#cb831d'):'')+'</div>';
+    (corte?barra(corte.meta,'#cb831d')+acRitmo(a,corte):'')+'</div>';
  }).join('')||'Sin información de tratamiento.';
 }
 function renderStock(){
  if(!acDatos){acLimpiar('Esperando carga de PlanAcopios desde Power Automate.');return}
- const registros=acDatos.registros,seleccionado=$('acMes').value;
+ const registros=acDatos.registros.map(a=>({...a,rendimiento_m3:ratio(acEstimado(a),a.cancha_m2)})),seleccionado=$('acMes').value;
  const r=registros.find(r=>r.periodo===seleccionado);
  acDibujar(registros,seleccionado);
  if(!r){acLimpiar('Selecciona un mes recibido.');return}
  acAvance(registros,r);
+ acResiduos(r);
  const primero=registros.find(a=>a.periodo<seleccionado&&a.stock_total!==null),reduccion=primero&&r.stock_total!==null?primero.stock_total-r.stock_total:null;
- const textoCambio=reduccion===null?'Sin base anterior para comparar':(reduccion>=0?'Disminución: ':'Aumento: ')+acNumero(Math.abs(reduccion),1)+' t desde '+monthName(primero.periodo);
- const tarjeta=(titulo,v,nota,principal=false)=>'<article class="ac-card'+(principal?' featured':'')+'"><span>'+titulo+'</span><strong>'+acNumero(v,1)+'<small>t</small></strong><p>'+safe(nota)+'</p></article>';
- $('acTarjetas').innerHTML=[tarjeta('Stock total del mes',r.stock_total,textoCambio,true),tarjeta('Stock Acopio Sanitario',r.stock_sanitario,monthName(seleccionado)),tarjeta('Stock Acopio Orgánico',r.stock_organico,monthName(seleccionado)),tarjeta('Total Estimado',acEstimado(r),'Tratamiento del mes')].join('');
+ const textoCambio=reduccion===null?'Sin base anterior para comparar':(reduccion>=0?'Disminución: ':'Aumento: ')+acNumero(Math.abs(reduccion),1)+' m³ desde '+monthName(primero.periodo);
+ const tarjeta=(titulo,v,nota,principal=false)=>'<article class="ac-card'+(principal?' featured':'')+'"><span>'+titulo+'</span><strong>'+acNumero(v,1)+'<small>m³</small></strong><p>'+safe(nota)+'</p></article>';
+ $('acTarjetas').innerHTML=[tarjeta('Stock total del mes',r.stock_total,textoCambio,true),tarjeta('Stock Acopio Sanitario',r.stock_sanitario,monthName(seleccionado)),tarjeta('Stock Acopio Orgánico',r.stock_organico,monthName(seleccionado)),tarjeta('Total tratado',acEstimado(r),'Tratamiento del mes')].join('');
  $('acTratamiento').innerHTML='<div class="ac-breakdown">'+[
-  acFila('Acopio sanitario tratado',r.acopio_sanitario_tratado,'t'),acFila('Acopio orgánico tratado',r.acopio_organico_tratado,'t'),
-  acFila('Tratamiento desde acopio',acSuma(r.acopio_sanitario_tratado,r.acopio_organico_tratado),'t',true),
-  acFila('Lodo fresco sanitario tratado',r.fresco_sanitario_tratado,'t'),acFila('Lodo fresco orgánico tratado',r.fresco_organico_tratado,'t'),
-  acFila('Total Estimado',acEstimado(r),'t',true)
+  acFila('Acopio sanitario tratado',r.acopio_sanitario_tratado,'m³'),acFila('Acopio orgánico tratado',r.acopio_organico_tratado,'m³'),
+  acFila('Tratamiento desde acopio',acSuma(r.acopio_sanitario_tratado,r.acopio_organico_tratado),'m³',true),
+  acFila('Lodo fresco sanitario tratado',r.fresco_sanitario_tratado,'m³'),acFila('Lodo fresco orgánico tratado',r.fresco_organico_tratado,'m³'),
+  acFila('Total tratado',acEstimado(r),'m³',true)
  ].join('')+'</div>';
  $('acRecursos').innerHTML='<div class="ac-breakdown">'+acFila('Cancha habilitada',r.cancha_m2,'m²')+
-  acFila('Rendimiento',r.rendimiento_t_m2,'t/m²')+acFila('Proyección de Tratamiento',r.proyeccion_tratamiento??null,'t',true)+'</div>';
- const columnas=['stock_sanitario','stock_organico','stock_total','acopio_sanitario_tratado','acopio_organico_tratado','fresco_sanitario_tratado','fresco_organico_tratado','total_tratamiento','proyeccion_tratamiento','cancha_m2','rendimiento_t_m2'];
- $('acDetalle').innerHTML=registros.map(a=>'<tr class="'+(a.periodo===seleccionado?'selected':'')+'"><td>'+safe(monthName(a.periodo))+'</td>'+columnas.map(k=>'<td class="num">'+acNumero(k==='total_tratamiento'?acEstimado(a):a[k],k==='rendimiento_t_m2'?3:1)+'</td>').join('')+'</tr>').join('');
+  acFila('Rendimiento',r.rendimiento_m3,'m³/m²')+acFila('Proyección de Tratamiento',r.proyeccion_tratamiento??null,'m³',true)+'</div>';
+ const columnas=['stock_sanitario','stock_organico','stock_total','acopio_sanitario_tratado','acopio_organico_tratado','fresco_sanitario_tratado','fresco_organico_tratado','total_tratamiento','proyeccion_tratamiento','cancha_m2','rendimiento_m3'];
+ $('acDetalle').innerHTML=registros.map(a=>'<tr class="'+(a.periodo===seleccionado?'selected':'')+'"><td>'+safe(monthName(a.periodo))+'</td>'+columnas.map(k=>'<td class="num">'+acNumero(k==='total_tratamiento'?acEstimado(a):a[k],k==='rendimiento_m3'?3:1)+'</td>').join('')+'</tr>').join('');
  $('acGraficoNota').textContent='Stock remanente informado al cierre de cada período o al último corte disponible.';
  $('acAvisos').textContent=['Se actualiza según la operación de acopios. El resultado final corresponde al cierre mensual y puede variar entre semanas o días.',
   ...acDatos.advertencias.filter(a=>a.includes('difiere'))].join(' ');
