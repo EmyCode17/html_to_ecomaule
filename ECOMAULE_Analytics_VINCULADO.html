@@ -89,6 +89,16 @@
 #acResiduos td:not(:first-child),#acResiduos th:not(:first-child){text-align:right}
 #acComparacion .ac-compara {grid-template-columns:105px minmax(100px,1fr) 115px;min-width:370px}
 #acComparacion .ac-ritmo {grid-column:2/-1;font-weight:600;font-size:12px}
+
+#acPlan .ac-corte {margin:0 0 18px;padding:clamp(14px,2vw,24px);border-top:4px solid var(--brecha)}
+#acPlan .ac-fecha {color:#46637c;font-size:13px;font-weight:600}
+#acPlan .ac-brecha {display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 16px;color:var(--brecha);margin:10px 0 16px}
+#acPlan .ac-brecha strong {font-size:clamp(38px,5vw,66px);font-weight:800;letter-spacing:-.035em;line-height:1.1;font-variant-numeric:tabular-nums}
+#acPlan .ac-brecha span {font-size:clamp(18px,2vw,26px);font-weight:700}
+#acPlan .ac-cifras {border-top:1px solid #dae5ee;padding-top:15px;align-items:flex-start}
+#acPlan .ac-cifras div:first-child {flex:1.5;min-width:195px}
+#acPlan .ac-cifras small {margin-bottom:5px}
+#acComparacion .ac-ritmo {font-size:15px}
 </style>
 </head>
 <body>
@@ -154,7 +164,7 @@
 <p class="ac-explainer">Fresco corresponde al ingreso diario tratado. Acopio corresponde al material tratado desde el stock. La diferencia compara el real con el plan al corte.</p></div>
 <div class="ac-chartbox"><div class="ac-title"><div><span class="ing-eyebrow">EVOLUCIÓN DEL STOCK</span><h3>Trayectoria mensual de los acopios</h3></div><span class="ac-tag">Stock mensual · no acumulable</span></div><div class="ac-legend"><span><i style="background:#1b739b"></i>Sanitario</span><span><i style="background:#099b79"></i>Orgánico</span><span><i style="background:#6659b1"></i>Total</span></div><div id="acGrafico" class="ac-chart" role="region" aria-label="Gráfico de evolución del stock"></div><p class="ac-explainer" id="acGraficoNota">Las celdas vacías generan interrupciones; no se dibujan como cero.</p></div>
 <div class="ac-two"><div class="ac-box"><div class="ac-title"><div><span class="ing-eyebrow">TRATAMIENTO DEL MES</span><h3>Acopio y lodo fresco</h3></div></div><div id="acTratamiento"></div></div><div class="ac-box"><div class="ac-title"><div><span class="ing-eyebrow">CAPACIDAD</span><h3>Recursos informados</h3></div></div><div id="acRecursos"></div></div></div>
-<details class="ac-details" open><summary>Stock y tratamiento · detalle mensual</summary><div class="table-wrap"><table><thead><tr><th>Mes</th><th class="num">Stock Acopio Sanitario (m³)</th><th class="num">Stock Acopio Orgánico (m³)</th><th class="num">Total stock t</th><th class="num">Acopio sanitario tratado m³</th><th class="num">Acopio orgánico tratado m³</th><th class="num">Fresco sanitario tratado m³</th><th class="num">Fresco orgánico tratado m³</th><th class="num">Total tratado (m³)</th><th class="num">Proyección de Tratamiento (m³)</th><th class="num">Cancha m²</th><th class="num">Rendimiento m³/m²</th></tr></thead><tbody id="acDetalle"></tbody></table></div></details>
+<details class="ac-details" open><summary>Stock y tratamiento · detalle mensual</summary><div class="table-wrap"><table><thead><tr><th>Mes</th><th class="num">Stock Acopio Sanitario (m³)</th><th class="num">Stock Acopio Orgánico (m³)</th><th class="num">Total stock (m³)</th><th class="num">Acopio sanitario tratado m³</th><th class="num">Acopio orgánico tratado m³</th><th class="num">Fresco sanitario tratado m³</th><th class="num">Fresco orgánico tratado m³</th><th class="num">Total tratado (m³)</th><th class="num">Proyección de Tratamiento (m³)</th><th class="num">Cancha m²</th><th class="num">Rendimiento m³/m²</th></tr></thead><tbody id="acDetalle"></tbody></table></div></details>
 
 <div id="acAvisos" class="info ac-notes">Esperando el primer envío desde Power Automate.</div>
 </div></section>
@@ -664,12 +674,14 @@ function acCompararHoy(r,real){
  const diferencia=informado?real-meta:null;
  const saldo=informado?Math.round(diferencia*10)/10:null;
  const estado=!informado?'Pendiente de reporte':saldo===0?'En línea con el plan':
-  acVolumen(Math.abs(saldo))+(saldo>0?' sobre el plan':' bajo el plan');
+  saldo>0?'sobre la meta al día':'bajo la meta al día';
  const color=!informado?'#516b83':saldo<0?'#ad381e':'#087863';
  const cifra=(nombre,valor)=>'<div><small>'+nombre+'</small><strong>'+valor+'</strong></div>';
- return '<section class="ac-corte"><header><span>Tratamiento al '+fecha+' · Día '+dia+' de '+dias+'</span>'+
-  '<span style="color:'+color+'">'+estado+'</span></header><div class="ac-cifras">'+
-  cifra('Real tratado',acVolumen(real))+cifra('Meta a la fecha',acVolumen(meta))+
+ return '<section class="ac-corte" style="--brecha:'+color+'">'+
+  '<div class="ac-fecha">Brecha de tratamiento al '+fecha+' · Día '+dia+' de '+dias+'</div>'+
+  '<div class="ac-brecha" role="status"><strong>'+(informado?acVolumen(Math.abs(saldo)):'—')+
+  '</strong><span>'+estado+'</span></div><div class="ac-cifras">'+
+  cifra('Total tratado en el mes a la fecha',acVolumen(real))+cifra('Meta a la fecha',acVolumen(meta))+
   cifra('Cumplimiento al día',informado?fmt(100*real/meta,1)+' %':'—')+
   cifra('Meta mensual',acVolumen(r.proyeccion_tratamiento))+'</div></section>';
 }
@@ -731,7 +743,7 @@ function acAvance(registros,r){
  const avance=sanitario?'Desde '+sanitario.desde+' llevamos <b>'+sanitario.total+' de acopio sanitario</b> tratado.':'Acopio sanitario tratado pendiente de datos.';
  const pendiente=Number.isFinite(r.stock_sanitario)?'Quedan <b>'+acVolumen(r.stock_sanitario)+'</b> de acopio sanitario por tratar.':'Stock sanitario pendiente de reporte.';
  const total=tratamiento?'Tratamiento total acumulado desde '+tratamiento.desde+' · <b>'+tratamiento.total+'</b> (acopio y fresco)':'Tratamiento acumulado pendiente de datos';
- $('acPlan').innerHTML='<h3>'+avance+' '+pendiente+'</h3>'+acCompararHoy(r,real)+'<p>'+total+'</p><p>Tratamiento del mes frente al plan · '+estado+'</p>';
+ $('acPlan').innerHTML=acCompararHoy(r,real)+'<h3>'+avance+' '+pendiente+'</h3><p>'+total+'</p><p>Tratamiento del mes frente al plan · '+estado+'</p>';
  const meses=registros.filter(a=>Number.isFinite(acEstimado(a))||Number.isFinite(a.proyeccion_tratamiento));
  const maximo=Math.max(1,...meses.flatMap(a=>[acEstimado(a)||0,a.proyeccion_tratamiento||0]));
  function barra(v,color){
@@ -758,7 +770,7 @@ function renderStock(){
  const primero=registros.find(a=>a.periodo<seleccionado&&a.stock_total!==null),reduccion=primero&&r.stock_total!==null?primero.stock_total-r.stock_total:null;
  const textoCambio=reduccion===null?'Sin base anterior para comparar':(reduccion>=0?'Disminución: ':'Aumento: ')+acNumero(Math.abs(reduccion),1)+' m³ desde '+monthName(primero.periodo);
  const tarjeta=(titulo,v,nota,principal=false)=>'<article class="ac-card'+(principal?' featured':'')+'"><span>'+titulo+'</span><strong>'+acNumero(v,1)+'<small>m³</small></strong><p>'+safe(nota)+'</p></article>';
- $('acTarjetas').innerHTML=[tarjeta('Stock total del mes',r.stock_total,textoCambio,true),tarjeta('Stock Acopio Sanitario',r.stock_sanitario,monthName(seleccionado)),tarjeta('Stock Acopio Orgánico',r.stock_organico,monthName(seleccionado)),tarjeta('Total tratado',acEstimado(r),'Tratamiento del mes')].join('');
+ $('acTarjetas').innerHTML=[tarjeta('Stock total del mes',r.stock_total,textoCambio,true),tarjeta('Stock Acopio Sanitario',r.stock_sanitario,monthName(seleccionado)),tarjeta('Stock Acopio Orgánico',r.stock_organico,monthName(seleccionado)),tarjeta('Total tratado del mes',acEstimado(r),'Acopio y fresco · sanitario y orgánico')].join('');
  $('acTratamiento').innerHTML='<div class="ac-breakdown">'+[
   acFila('Acopio sanitario tratado',r.acopio_sanitario_tratado,'m³'),acFila('Acopio orgánico tratado',r.acopio_organico_tratado,'m³'),
   acFila('Tratamiento desde acopio',acSuma(r.acopio_sanitario_tratado,r.acopio_organico_tratado),'m³',true),
